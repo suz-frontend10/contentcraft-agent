@@ -8,18 +8,18 @@ export async function generateBriefWithGemini(prompt: string, apiKey: string) {
         {
           parts: [
             {
-              text: `Convert this idea into a structured Generative AI production brief in pure JSON without markdown tags:
+              text: `Convert this idea into a structured Instagram brand & creator collaboration brief in pure JSON without markdown tags:
 Idea: "${prompt}"
 
 Required JSON fields:
 - title: string
-- contentType: one of ("AI Commercial Video", "Photorealistic Product Imagery", "Social Media Motion", "Stylized Character Animation", "Audio & Sonic Branding")
-- style: one of ("Cinematic Hyperrealism", "Minimalist Scandinavian & Macro", "Cyberpunk & Futuristic Streetwear", "High-Fashion Editorial", "Playful 3D Stop-Motion")
-- aspectRatio: one of ("16:9", "9:16", "1:1", "4:5")
+- contentType: one of ("Instagram Reels (9:16)", "Instagram Carousel (4:5)", "Instagram Stories (9:16)", "UGC Product Demo", "Audio & Voiceover Reel")
+- style: one of ("Clean Editorial & High-Contrast", "Minimalist Daylight Aesthetic", "Energetic Lifestyle & Streetwear", "High-Fashion Editorial", "Warm Natural Lifestyle")
+- aspectRatio: one of ("9:16", "4:5", "1:1", "16:9")
 - commercialUse: one of ("Full Buyout", "Licensed")
 - budget: string in Indian Rupees (e.g. ₹3,50,000 - ₹6,50,000)
 - deadline: string (e.g. 3-5 Days)
-- tools: array containing only ("Veo", "Kling", "Sora", "Flux.1", "ElevenLabs", "Pika")
+- tools: array containing only ("Instagram Reels", "Instagram Stories", "Instagram Carousel", "UGC Video", "Premiere Pro", "Lightroom", "CapCut Pro", "Audio & Voiceover")
 - description: string
 - deliverables: array of strings`
             }

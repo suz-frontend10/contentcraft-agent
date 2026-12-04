@@ -139,7 +139,7 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                       4K UHD • 60 FPS
                     </span>
                     <span className="bg-zinc-800 px-2 py-0.5 rounded text-[10px] text-zinc-200 border border-zinc-750 flex items-center gap-1">
-                      <span>Neural Motion</span>
+                      <span>Instagram Reel</span>
                     </span>
                   </div>
 
@@ -234,15 +234,15 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                 </div>
               </div>
 
-              {/* Step-by-Step Verified AI Pipeline */}
+              {/* Step-by-Step Production Process */}
               {item.steps && item.steps.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                      Verified AI Pipeline Nodes
+                      Production &amp; Edit Workflow
                     </span>
                     <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
-                      <ShieldCheck className="w-3 h-3" /> Audited
+                      <ShieldCheck className="w-3 h-3" /> Verified
                     </span>
                   </div>
 
@@ -265,12 +265,12 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                 </div>
               )}
 
-              {/* Prompt & Seed Details */}
+              {/* Creative Notes Details */}
               {item.promptSnippet && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                      Master Prompt Parameters
+                      Creative Brief &amp; Shot Notes
                     </span>
                     <button
                       onClick={handleCopyPrompt}
@@ -314,7 +314,7 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
               </button>
               
               <p className="text-center text-[10px] text-zinc-500 font-mono">
-                Populates AI Brief Builder with this pipeline
+                Starts a Campaign Brief with this Instagram format
               </p>
             </div>
 

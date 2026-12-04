@@ -101,7 +101,7 @@ export async function POST(
       uploaderId: body.uploaderId || engagement.creatorId,
       uploaderName: body.uploaderName || engagement.creatorName,
       submittedAt: new Date().toISOString(),
-      generationNotes: body.generationNotes || 'Keyframe prompting via Flux.1 -> Camera trajectory via Veo -> Physics motion synthesis in Kling.',
+      generationNotes: body.generationNotes || 'Filmed 9:16 vertical deliverable, color-graded and captioned for Instagram Reels.',
       status: 'UNDER_REVIEW',
       latestCheckResult: checkResult,
     };

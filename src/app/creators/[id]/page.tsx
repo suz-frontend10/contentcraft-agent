@@ -20,7 +20,7 @@ export default function PublicCreatorProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   // Modals
   const [selectedPortfolioItem, setSelectedPortfolioItem] = useState<PortfolioItem | null>(null);
@@ -76,15 +76,15 @@ export default function PublicCreatorProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090B] flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 animate-spin text-emerald-400" />
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] flex items-center justify-center">
+        <RefreshCw className="w-8 h-8 animate-spin text-emerald-500" />
       </div>
     );
   }
 
   if (error || !creator) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col font-sans">
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans">
         <div className="max-w-md mx-auto my-auto p-8 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
           <h2 className="text-lg font-bold text-white">Creator Not Found</h2>
@@ -104,7 +104,7 @@ export default function PublicCreatorProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col font-sans selection:bg-zinc-800 selection:text-white">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-rose-600 selection:text-white">
       <Navbar
         currentView={'profile' as PageView}
         onNavigate={(view) => {

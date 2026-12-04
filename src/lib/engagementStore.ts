@@ -33,14 +33,14 @@ const demoEngagement: EngagementRecord = {
   creatorId: 'creator-1',
   creatorName: 'Karthik Subramanian',
   creatorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=KarthikSubramanian&gender=male&hairColor=000000&facialHairProbability=60&accessoriesProbability=20',
-  projectTitle: 'NovaPhone 15s Vertical Launch Film (Holographic Series)',
+  projectTitle: 'NovaPhone 15s Vertical Launch Reel (9:16)',
   proposedBudget: '₹6,50,000',
   status: 'FINAL_REVIEW',
   licensingStatus: 'COMPATIBLE',
-  message: 'Direct project commission for 15s 9:16 vertical master cut for global launch.',
+  message: 'Direct creator collaboration for 15s 9:16 Instagram launch Reel with Paid Partnership & whitelisting rights.',
   milestones: [
-    { title: 'Draft V1 Generation & Seed Checkpoints', amount: '₹3,25,000', status: 'In Escrow' },
-    { title: 'Final 4K Master & IP Buyout Delivery', amount: '₹3,25,000', status: 'Pending' }
+    { title: 'Storyboard & Rough Reel V1 Delivery', amount: '₹3,25,000', status: 'In Escrow' },
+    { title: 'Final 9:16 Reel, Story Frames & Usage Rights', amount: '₹3,25,000', status: 'Pending' }
   ],
   agreedTerms: {
     confirmedBudget: '₹6,50,000',
@@ -75,14 +75,14 @@ export const demoContactedEngagement: EngagementRecord = {
   creatorId: 'creator-1',
   creatorName: 'Karthik Subramanian',
   creatorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=KarthikSubramanian&gender=male&hairColor=000000&facialHairProbability=60&accessoriesProbability=20',
-  projectTitle: 'Next-Gen Electric Supercar 30s Reveal Spot',
+  projectTitle: 'Next-Gen Electric Supercar 30s Launch Reel',
   proposedBudget: '₹5,20,000',
   status: 'CONTACTED',
   licensingStatus: 'COMPATIBLE',
-  message: 'Hi Karthik, we were thoroughly impressed by your Veo and Kling automotive motion reels. We would like to commission a 30-second hyperrealistic reveal spot for our upcoming electric hypercar, including 4K masters and 9:16 vertical cuts for social.',
+  message: 'Hi Karthik, we loved your automotive night-drive Reels. We would like to partner on a 30-second Instagram launch Reel and Story Q&A series for our new electric hypercar.',
   milestones: [
-    { title: 'Concept Keyframes & Seed Checkpoints', amount: '₹2,60,000 (50%)', status: 'Pending' },
-    { title: 'Final 4K Master & IP Buyout Delivery', amount: '₹2,60,000 (50%)', status: 'Pending' }
+    { title: 'Concept Hook & Shoot Plan Approval', amount: '₹2,60,000 (50%)', status: 'Pending' },
+    { title: 'Final Reel, Stories & Whitelisting Rights', amount: '₹2,60,000 (50%)', status: 'Pending' }
   ],
   agreedTerms: {
     confirmedBudget: '₹5,20,000',

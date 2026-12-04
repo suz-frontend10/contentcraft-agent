@@ -193,14 +193,33 @@ export function extractBriefCriteria(rawText: string): ExtractedBriefCriteria {
     }
   }
 
-  // 8. Named Tools
-  const knownTools = ['Veo', 'Kling', 'Sora', 'Flux.1', 'ElevenLabs', 'Pika', 'Runway', 'Midjourney'];
+  // 8. Named Formats & Creator Stack
+  const knownTools = [
+    'Instagram Reels',
+    'Instagram Stories',
+    'Instagram Carousel',
+    'UGC Video',
+    'Premiere Pro',
+    'Lightroom',
+    'CapCut Pro',
+    'Audio & Voiceover',
+    'Sony Alpha 4K',
+    'Sound Design',
+    'FPV Drone',
+  ];
   const tools: string[] = [];
   knownTools.forEach(t => {
     if (lower.includes(t.toLowerCase())) {
       tools.push(t);
     }
   });
+  if (tools.length === 0) {
+    if (lower.includes('reel')) tools.push('Instagram Reels');
+    if (lower.includes('carousel')) tools.push('Instagram Carousel');
+    if (lower.includes('stor')) tools.push('Instagram Stories');
+    if (lower.includes('ugc')) tools.push('UGC Video');
+    if (lower.includes('voice') || lower.includes('audio')) tools.push('Audio & Voiceover');
+  }
 
   // 9. Visual Style & Aesthetic
   let visualStyle: string | undefined;
@@ -517,7 +536,7 @@ export function matchCreatorToUniversalBrief(
   // =========================================================================
   const syntheticBrief: any = {
     title: criteria.rawQuery.slice(0, 50),
-    contentType: 'AI Commercial Video',
+    contentType: 'Instagram Reels (9:16)',
     commercialUse: criteria.licensingScope || 'Commercial Licensed',
     durationMonths: criteria.licensingDurationMonths || 12,
     channels: criteria.licensingChannels,

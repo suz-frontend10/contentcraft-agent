@@ -29,11 +29,6 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // STRICT ROLE RESTRICTION: Never render for creator accounts
-  if (!isOpen || currentUser?.role !== 'brand') {
-    return null;
-  }
-
   // Fetch current server-side configuration status
   useEffect(() => {
     if (!isOpen || currentUser?.role !== 'brand') return;
@@ -55,6 +50,11 @@ export const ApiConfigModal: React.FC<ApiConfigModalProps> = ({
 
     fetchConfig();
   }, [isOpen, currentUser]);
+
+  // STRICT ROLE RESTRICTION: Never render for creator accounts
+  if (!isOpen || currentUser?.role !== 'brand') {
+    return null;
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

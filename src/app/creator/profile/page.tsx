@@ -11,7 +11,7 @@ export default function CreatorProfilePage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
     // Read theme
@@ -46,10 +46,10 @@ export default function CreatorProfilePage() {
         setCurrentUser({
           id: 'creator-1',
           name: 'Karthik Subramanian',
-          email: 'karthik@karthiksubramanian.ai',
+          email: 'karthik@karthikreels.in',
           role: 'creator',
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=KarthikSubramanian',
-          handle: '@karthik_director.ai',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+          handle: '@karthik.reels',
           isVerified: true,
         });
       } catch (err) {
@@ -79,14 +79,14 @@ export default function CreatorProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090B] flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 animate-spin text-emerald-400" />
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] flex items-center justify-center">
+        <RefreshCw className="w-8 h-8 animate-spin text-emerald-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col font-sans selection:bg-zinc-800 selection:text-white">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-rose-600 selection:text-white">
       <Navbar
         currentView={'creator-profile' as PageView}
         onNavigate={(view) => {

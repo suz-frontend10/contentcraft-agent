@@ -40,20 +40,20 @@ export async function runSearchUnitTests(): Promise<{ passed: number; failed: nu
     tests.push({ name: 'Partial Creator Name Retrieval', pass: false, details: err.message });
   }
 
-  // Test 4: Tool-Specific Query ("Kling" or "Veo")
+  // Test 4: Format/Tool-Specific Query ("Instagram Reels")
   try {
-    const results = searchCreators(MOCK_CREATORS, { query: 'Veo cinematic camera' });
-    if (results.length === 0 || !results[0].creator.tools.includes('Veo')) {
-      throw new Error(`Expected top creator to have Veo, got tools: ${results[0]?.creator.tools.join(', ')}`);
+    const results = searchCreators(MOCK_CREATORS, { query: 'Instagram Reels automotive' });
+    if (results.length === 0 || !results[0].creator.tools.includes('Instagram Reels')) {
+      throw new Error(`Expected top creator to have Instagram Reels, got tools: ${results[0]?.creator.tools.join(', ')}`);
     }
-    tests.push({ name: 'Tool Query Retrieval ("Veo cinematic camera")', pass: true });
+    tests.push({ name: 'Tool Query Retrieval ("Instagram Reels automotive")', pass: true });
   } catch (err: any) {
-    tests.push({ name: 'Tool Query Retrieval ("Veo cinematic camera")', pass: false, details: err.message });
+    tests.push({ name: 'Tool Query Retrieval ("Instagram Reels automotive")', pass: false, details: err.message });
   }
 
   // Test 5: Complex Natural-Language Creative Brief
   try {
-    const complexQuery = 'Find an AI creator who can make a premium futuristic smartphone launch video using generative video tools, cinematic lighting, vertical 9:16 output, and worldwide commercial usage.';
+    const complexQuery = 'Find an Instagram creator who can make a premium smartphone launch reel using Instagram Reels, studio lighting, vertical 9:16 output, and worldwide commercial usage.';
     const results = searchCreators(MOCK_CREATORS, { query: complexQuery });
 
     if (results.length === 0) {
@@ -65,9 +65,9 @@ export async function runSearchUnitTests(): Promise<{ passed: number; failed: nu
       throw new Error(`Expected strong match score (>=60), got ${top.relevanceScore}`);
     }
 
-    // Top creator must have video tools & worldwide rights
-    if (!top.creator.tools.some(t => ['Veo', 'Kling', 'Sora'].includes(t))) {
-      throw new Error('Top creator lacks generative video tools');
+    // Top creator must have Instagram Reels/UGC formats & worldwide rights
+    if (!top.creator.tools.some(t => ['Instagram Reels', 'Premiere Pro', 'UGC Video'].includes(t))) {
+      throw new Error('Top creator lacks Instagram Reels production formats');
     }
 
     if (top.licensingCompatibility !== 'COMPATIBLE') {
@@ -128,10 +128,10 @@ export async function runSearchUnitTests(): Promise<{ passed: number; failed: nu
 
   // Test 9: Combined Search with Tool Filter
   try {
-    const results = searchCreators(MOCK_CREATORS, { query: 'cinematic lighting', tool: 'Veo' });
+    const results = searchCreators(MOCK_CREATORS, { query: 'automotive', tool: 'Instagram Reels' });
     for (const r of results) {
-      if (!r.creator.tools.includes('Veo')) {
-        throw new Error(`Creator ${r.creator.name} does not have filtered tool Veo`);
+      if (!r.creator.tools.includes('Instagram Reels')) {
+        throw new Error(`Creator ${r.creator.name} does not have filtered tool Instagram Reels`);
       }
     }
     tests.push({ name: 'Combined Query & Tool Filter Enforcement', pass: true });

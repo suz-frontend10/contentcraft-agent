@@ -69,11 +69,11 @@ export const BriefsFeed: React.FC<BriefsFeedProps> = ({
             <Briefcase className="w-3.5 h-3.5 text-zinc-300" />
             <span>Open Brand Campaigns</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
-            Marketplace Production Briefs
+          <h1 className="text-2xl sm:text-4xl font-semibold text-zinc-950 dark:text-white tracking-tight">
+            Instagram Brand Campaigns
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Browse active commercial briefs seeking audited Generative AI pipelines and directors.
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Browse open brand briefs seeking Instagram Reels, Carousels, Stories, and UGC creators.
           </p>
         </div>
 
@@ -137,15 +137,15 @@ export const BriefsFeed: React.FC<BriefsFeedProps> = ({
 
           <div className="h-4 w-px bg-zinc-800 hidden sm:block" />
 
-          <div className="flex items-center gap-1.5 flex-wrap text-xs">
-            <span className="font-medium text-zinc-500 uppercase tracking-wider text-[11px] mr-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar text-xs w-full sm:w-auto pb-0.5 sm:pb-0">
+            <span className="font-medium text-zinc-500 uppercase tracking-wider text-[11px] mr-1 shrink-0">
               Format:
             </span>
-            {['all', 'Video', 'Imagery', 'Motion', 'Animation'].map((ft) => (
+            {['all', 'Reels', 'Carousel', 'Stories', 'UGC', 'Audio'].map((ft) => (
               <button
                 key={ft}
                 onClick={() => setFilterType(ft)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`px-3 min-h-[36px] sm:min-h-0 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   filterType === ft
                     ? 'bg-white text-zinc-950 font-semibold'
                     : 'bg-zinc-950 text-zinc-400 hover:text-white border border-zinc-850 hover:bg-zinc-900'
@@ -203,22 +203,26 @@ export const BriefsFeed: React.FC<BriefsFeedProps> = ({
               )}
 
               {/* Header Info */}
-              <div className="flex items-start justify-between gap-3 mb-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center justify-center font-bold text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3 mb-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center justify-center font-bold text-xs shrink-0">
                     {brief.brandName.slice(0, 2).toUpperCase()}
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-sm text-white">{brief.brandName}</h3>
-                    <p className="text-[11px] text-zinc-400 font-mono">{brief.createdAt || 'Active'}</p>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-sm text-white truncate">{brief.brandName}</h3>
+                    <p className="text-[11px] text-zinc-400 font-mono">
+                      {brief.createdAt && !Number.isNaN(Date.parse(brief.createdAt)) && brief.createdAt.includes('T')
+                        ? new Date(brief.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
+                        : brief.createdAt || 'Active'}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700 whitespace-nowrap">
                     {brief.budget}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-950 text-zinc-400 border border-zinc-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-950 text-zinc-400 border border-zinc-800 whitespace-nowrap">
                     {brief.commercialUse}
                   </span>
                 </div>

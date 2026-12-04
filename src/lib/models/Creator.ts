@@ -87,6 +87,10 @@ export interface ICreator extends Document {
   completedProjects: number;
   commercialUse?: string;
   licensingTerms?: any;
+  followersCount?: string;
+  engagementRate?: string;
+  niche?: string;
+  whitelistingAvailable?: boolean;
   isVerified: boolean;
   verification?: IVerificationSignals;
   verifiedDetails?: IVerificationSignals;
@@ -162,7 +166,7 @@ const CreatorSchema = new Schema<ICreator>({
   models: [{ type: String }],
   contentTypes: [{ type: String }],
   styles: [{ type: String }],
-  experience: { type: String, default: '3+ Years Gen-AI Directing' },
+  experience: { type: String, default: '3+ Years Instagram Content Creation' },
   yearsOfExperience: { type: String },
   preferredProjectTypes: [{ type: String }],
   hourlyRate: { type: Number, required: true, index: true },
@@ -179,6 +183,10 @@ const CreatorSchema = new Schema<ICreator>({
   completedProjects: { type: Number, default: 0 },
   commercialUse: { type: String, default: 'Full Buyout' },
   licensingTerms: Schema.Types.Mixed,
+  followersCount: { type: String },
+  engagementRate: { type: String },
+  niche: { type: String },
+  whitelistingAvailable: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: true },
   verification: {
     certifiedPipeline: String,

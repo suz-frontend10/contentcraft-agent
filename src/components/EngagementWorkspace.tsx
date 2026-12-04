@@ -301,7 +301,7 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
           uploaderName: currentUser?.name || selectedEngagement.creatorName,
           aspectRatio: ratio,
           durationSeconds: durationSec,
-          generationNotes: draftNotes || 'Keyframe generated in Flux.1 -> High-speed camera trajectory in Veo -> Dynamic motion in Kling.',
+          generationNotes: draftNotes || 'Filmed 9:16 vertical Instagram Reel cut, color-graded and captioned for brand review.',
           width: ratio === '9:16' ? 1080 : 1920,
           height: ratio === '9:16' ? 1920 : 1080,
           format: 'mp4',
@@ -597,7 +597,7 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
               <Check className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-zinc-200">You're all caught up</h4>
+              <h4 className="text-xs font-semibold text-zinc-200">You&apos;re all caught up</h4>
               <p className="text-[11px] text-zinc-500">No pending actions require your attention right now.</p>
             </div>
           </div>
@@ -779,7 +779,7 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
                     <>
                       <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
                       <span className="text-xs font-semibold text-zinc-400">Proposal Declined:</span>
-                      <span className="text-xs text-zinc-500">Creator declined: "{selectedEngagement.declineReason || 'Schedule conflict'}".</span>
+                      <span className="text-xs text-zinc-500">Creator declined: &quot;{selectedEngagement.declineReason || 'Schedule conflict'}&quot;.</span>
                     </>
                   ) : (
                     <>
@@ -1062,8 +1062,8 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
                       <span className="text-[10px] font-mono uppercase text-zinc-500 block">Deliverables & Specs</span>
                       <ul className="space-y-1.5 text-xs text-zinc-300">
                         {(selectedBrief?.deliverables || [
-                          'Master 4K Video (16:9 / 9:16)',
-                          'Deterministic Seed & Generation Workflow Manifest'
+                          'Instagram Reel / Campaign Master (9:16 / 4:5)',
+                          'Usage & Whitelisting Rights Agreement'
                         ]).map((del, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
@@ -1594,11 +1594,11 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Workflow & Generation Notes</label>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">Deliverable &amp; Production Notes</label>
                 <textarea
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
-                  placeholder="Describe models used (Veo, Kling, Sora), seed lock parameters, prompt iterations..."
+                  placeholder="Describe shoot setup, Reel hook/caption notes, Story link frames, or revision changes..."
                   rows={3}
                   className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200"
                   required

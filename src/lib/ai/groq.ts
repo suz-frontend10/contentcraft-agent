@@ -10,20 +10,20 @@ export async function generateBriefWithGroq(prompt: string, apiKey: string) {
       messages: [
         {
           role: 'system',
-          content: `You are an elite Hollywood Generative AI Creative Director and Commercial Producer.
-Convert the user's idea into a structured production brief in strict JSON format.
+          content: `You are an Instagram Brand Partnerships & Creator Campaign Strategist.
+Convert the brand's idea into a structured Instagram creator collaboration brief in strict JSON format.
 Return ONLY valid JSON matching this schema:
 {
-  "title": "string (Catchy enterprise campaign title)",
-  "contentType": "string (one of: AI Commercial Video, Photorealistic Product Imagery, Social Media Motion, Stylized Character Animation, Audio & Sonic Branding)",
-  "style": "string (one of: Cinematic Hyperrealism, Minimalist Scandinavian & Macro, Cyberpunk & Futuristic Streetwear, High-Fashion Editorial, Playful 3D Stop-Motion)",
-  "aspectRatio": "string (one of: 16:9, 9:16, 1:1, 4:5)",
+  "title": "string (Concise Instagram campaign title)",
+  "contentType": "string (one of: Instagram Reels (9:16), Instagram Carousel (4:5), Instagram Stories (9:16), UGC Product Demo, Audio & Voiceover Reel)",
+  "style": "string (one of: Clean Editorial & High-Contrast, Minimalist Daylight Aesthetic, Energetic Lifestyle & Streetwear, High-Fashion Editorial, Warm Natural Lifestyle)",
+  "aspectRatio": "string (one of: 9:16, 4:5, 1:1, 16:9)",
   "commercialUse": "string (one of: Full Buyout, Licensed)",
   "budget": "string in Indian Rupees (e.g. ₹3,50,000 - ₹6,50,000)",
   "deadline": "string (e.g. 3-5 Days)",
-  "tools": ["array of AI tools chosen ONLY from: Veo, Kling, Sora, Flux.1, ElevenLabs, Pika"],
-  "description": "string (detailed 3-sentence technical prompt direction and narrative arc)",
-  "deliverables": ["array of 3-4 specific delivery assets e.g. Master 4K Video (16:9), 9:16 Vertical Cut, High-Res Packshots, Seed & Manifest Document"]
+  "tools": ["array of Instagram formats/tools chosen ONLY from: Instagram Reels, Instagram Stories, Instagram Carousel, UGC Video, Premiere Pro, Lightroom, CapCut Pro, Audio & Voiceover"],
+  "description": "string (detailed 3-sentence creator direction covering opening hook, narrative flow, and brand call-to-action)",
+  "deliverables": ["array of 3-4 Instagram deliverables e.g. 1x 15s Instagram Reel (9:16), 3x Story Frames with Link Sticker, 5x Carousel Stills (4:5), Usage & Whitelisting Rights Agreement"]
 }`
         },
         { role: 'user', content: prompt }

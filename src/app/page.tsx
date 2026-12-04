@@ -67,15 +67,15 @@ const DEFAULT_BRAND_USER: UserAccount = {
   isVerified: true,
 };
 
-const POPULAR_FIELDS = [
-  { label: '🏎️ Automotive & Speed', query: 'Automotive' },
-  { label: '👗 High-Fashion Editorial', query: 'Fashion' },
-  { label: '🧸 3D Mascots & Animation', query: 'Mascot' },
-  { label: '🎙️ Sonic & Multilingual Voice', query: 'Sonic' },
-  { label: '🚀 Sci-Fi Worldbuilding', query: 'Sci-Fi' },
-  { label: '🧴 Product Packshots', query: 'Product' },
-  { label: '🎥 Veo Cinematic', query: 'Veo' },
-  { label: '⚡ Kling Motion', query: 'Kling' },
+const CATEGORY_TABS = [
+  { label: 'All Creators', query: '' },
+  { label: 'Instagram Reels', query: 'Instagram Reels' },
+  { label: 'Skincare & Beauty', query: 'Skincare' },
+  { label: 'Fashion & Editorial', query: 'Fashion' },
+  { label: 'Tech & Automotive', query: 'Automotive' },
+  { label: 'Travel & Lifestyle', query: 'Travel' },
+  { label: 'Carousels', query: 'Carousel' },
+  { label: 'UGC & Audio', query: 'Audio' },
 ];
 
 export default function Home() {
@@ -116,12 +116,20 @@ export default function Home() {
   // Filters State
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
-  const [selectedTool, setSelectedTool] = useState('All Tools');
+  const filtersContainerRef = useRef<HTMLDivElement>(null);
+  const [selectedTool, setSelectedTool] = useState('All Formats & Tools');
   const [selectedContentType, setSelectedContentType] = useState('All Types');
   const [selectedSpecialization, setSelectedSpecialization] = useState('All Specializations');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'rating' | 'projects' | 'rate-low' | 'rate-high'>('rating');
+
+  const activeAdvancedFilterCount =
+    (selectedTool !== 'All Formats & Tools' ? 1 : 0) +
+    (selectedContentType !== 'All Types' ? 1 : 0) +
+    (selectedSpecialization !== 'All Specializations' ? 1 : 0) +
+    (verifiedOnly ? 1 : 0);
 
   // Modals State
   const [inspectingItem, setInspectingItem] = useState<{ creator: Creator; item: PortfolioItem } | null>(null);
@@ -130,8 +138,8 @@ export default function Home() {
   const [builderInitialPrompt, setBuilderInitialPrompt] = useState('');
   const [builderTargetCreator, setBuilderTargetCreator] = useState<Creator | null>(null);
 
-  // Theme State (Dark / Light)
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  // Theme State (Default: Minimal Editorial Light UI)
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   // Toast System State
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -163,17 +171,14 @@ export default function Home() {
         setIsAuthenticated(false);
       }
 
-      if (storedTheme === 'light' || storedTheme === 'dark') {
-        setTheme(storedTheme);
-        if (storedTheme === 'light') {
-          document.documentElement.classList.add('light');
-          document.documentElement.classList.remove('dark');
-        } else {
-          document.documentElement.classList.add('dark');
-          document.documentElement.classList.remove('light');
-        }
-      } else {
+      if (storedTheme === 'dark') {
+        setTheme('dark');
         document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        setTheme('light');
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
       }
     } catch (e) {
       // LocalStorage fallback
@@ -223,16 +228,20 @@ export default function Home() {
     };
   }, [currentUser]);
 
-  // Close search suggestions on click outside or escape key
+  // Close search suggestions & filters popover on click outside or escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsSearchFocused(false);
       }
+      if (filtersContainerRef.current && !filtersContainerRef.current.contains(event.target as Node)) {
+        setFiltersOpen(false);
+      }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsSearchFocused(false);
+        setFiltersOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -330,7 +339,7 @@ export default function Home() {
   // Live Sync Real Person Creators from /api/live-sync
   const handleSyncLiveRealPersons = async () => {
     setIsSyncing(true);
-    showToast('Fetching live real-person Gen-AI creators...');
+    showToast('Refreshing Instagram creator directory...');
 
     try {
       const res = await fetch('/api/live-sync');
@@ -343,12 +352,12 @@ export default function Home() {
             const newOnly = data.creators.filter((c: Creator) => !existingIds.has(c.id) && !existingNames.has(c.name.trim().toLowerCase()));
             return [...newOnly, ...prev];
           });
-          showToast(`⚡ Successfully synced ${data.creators.length} real creators into the marketplace!`);
+          showToast(`Synced ${data.creators.length} Instagram creators into the directory.`);
         }
       }
     } catch (err) {
-      console.error('Error syncing real creators:', err);
-      showToast('Live sync completed.');
+      console.error('Error syncing creators:', err);
+      showToast('Directory refresh completed.');
     } finally {
       setIsSyncing(false);
     }
@@ -379,10 +388,10 @@ export default function Home() {
 
   // Request Similar Asset from Brief Builder
   const handleRequestSimilar = (item: PortfolioItem, creator: Creator) => {
-    setBuilderInitialPrompt(`Create a campaign in the style of "${item.title}" using ${item.specificModel}. Workflow: ${item.workflowDescription}`);
+    setBuilderInitialPrompt(`Create an Instagram campaign in the style of "${item.title}" (${item.specificModel || item.aspectRatio}). Format notes: ${item.workflowDescription}`);
     setBuilderTargetCreator(creator);
     setCurrentView('brief-builder');
-    showToast(`Pre-filled AI Brief Builder with ${creator.name}’s style!`);
+    showToast(`Pre-filled Brief Builder with ${creator.name}’s style!`);
   };
 
   // Open Direct Chat with Creator
@@ -468,13 +477,13 @@ export default function Home() {
   // Reset all filters
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedTool('All Tools');
+    setSelectedTool('All Formats & Tools');
     setSelectedContentType('All Types');
     setSelectedSpecialization('All Specializations');
     setVerifiedOnly(false);
   };
 
-  const hasActiveFilters = searchQuery !== '' || selectedTool !== 'All Tools' || selectedContentType !== 'All Types' || selectedSpecialization !== 'All Specializations' || verifiedOnly;
+  const hasActiveFilters = searchQuery !== '' || selectedTool !== 'All Formats & Tools' || selectedContentType !== 'All Types' || selectedSpecialization !== 'All Specializations' || verifiedOnly;
 
   // Saved Creators Objects
   const savedCreatorsList = useMemo(() => {
@@ -512,10 +521,10 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-zinc-800 selection:text-white relative">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-rose-600 selection:text-white relative">
       
       {/* Subtle Grid Background */}
-      <div className="absolute inset-0 bg-grid-subtle pointer-events-none opacity-30" />
+      <div className="absolute inset-0 bg-grid-subtle pointer-events-none opacity-40" />
 
       {/* Fluent AI Voice Greeting Banner Alert */}
       {voiceBanner && (
@@ -551,13 +560,7 @@ export default function Home() {
         onOpenSavedModal={() => setSavedModalOpen(true)}
         currentUser={currentUser}
         onOpenAuthModal={() => setAuthModalOpen(true)}
-        onOpenApiConfig={() => {
-          if (currentUser?.role === 'brand') {
-            setApiConfigModalOpen(true);
-          } else {
-            showToast('AI inference configuration is restricted to Brand accounts.');
-          }
-        }}
+        onOpenApiConfig={() => {}}
         onSyncLiveRealPersons={handleSyncLiveRealPersons}
         isSyncing={isSyncing}
         onLogout={handleLogout}
@@ -565,7 +568,6 @@ export default function Home() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onOpenChat={() => handleOpenChat()}
-        onOpenSystemAssistant={() => setSystemAssistantOpen(true)}
       />
 
       {/* Main View Router */}
@@ -576,329 +578,336 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             
             {/* Hero / Header Section */}
-            <FadeInSection delayMs={40} className="text-center max-w-3xl mx-auto mb-10 pt-4 p-5 rounded-2xl border border-transparent">
+            <FadeInSection delayMs={40} className="text-center max-w-3xl mx-auto mb-8 pt-2 p-4 rounded-2xl border border-transparent">
               {/* Vetted Talent Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-medium mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>Enterprise Generative AI Creator Directory</span>
-                <span className="text-zinc-600">•</span>
-                <span className="text-zinc-300 font-mono text-[11px]">Audited Workflows</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium mb-4 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                <span>Instagram Creator Directory</span>
+                <span className="text-zinc-300 dark:text-zinc-600">•</span>
+                <span className="text-zinc-800 dark:text-zinc-300 font-medium text-[11px]">Verified Brands &amp; Talent</span>
               </div>
 
               {/* Title */}
-              <h1 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight leading-[1.15]">
-                Specialized Generative AI Talent for Commercial Campaigns
+              <h1 className="text-3xl sm:text-5xl font-bold text-zinc-950 dark:text-white tracking-tight leading-[1.12]">
+                Curated Instagram Creators for Modern Brand Campaigns
               </h1>
               
-              <p className="text-sm sm:text-base text-zinc-400 mt-3.5 max-w-2xl mx-auto leading-relaxed">
-                Directly commission vetted AI filmmakers, 3D animators, and visual artists with audited generation pipelines, seed verification, and full commercial buyout rights.
+              <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-3.5 max-w-2xl mx-auto leading-relaxed">
+                Partner directly with vetted Instagram creators for Reels, Carousels, Stories, and authentic UGC—with transparent rates and paid usage rights.
               </p>
             </FadeInSection>
 
-            {/* Search & Filter Command Bar with Live In-Search Dropdown */}
-            <FadeInSection delayMs={100} className="bg-zinc-900/60 backdrop-blur-md rounded-2xl border border-zinc-800 p-5 mb-8 space-y-4 shadow-sm relative z-30">
-              
-              {/* Primary Search Input with Interactive Dropdown Container */}
-              <div 
-                ref={searchContainerRef} 
-                className="relative"
-                style={{ zIndex: isSearchFocused && searchQuery.trim().length > 0 ? 50 : 20 }}
-              >
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 z-10" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === 'Escape') {
-                      setIsSearchFocused(false);
-                    }
-                  }}
-                  placeholder="Search creators by topic or model (Automotive, Fashion, 3D Mascots, Veo, Kling, Sora, Flux.1)..."
-                  className="w-full pl-10 pr-14 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700 transition-all"
-                />
-                <div className="absolute right-3.5 top-2.5 flex items-center gap-1.5 z-10">
-                  {searchQuery && (
-                    <button
-                      onClick={() => {
-                        setSearchQuery('');
+            {/* Modern Search Toolbar + Category Tabs */}
+            <FadeInSection delayMs={80} className="mb-8 space-y-4 relative z-30" enableGlow={false}>
+              {/* Row 1: Unified Search Input + Filters Popover + Sort */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                {/* Search Input & Live Suggestions */}
+                <div
+                  ref={searchContainerRef}
+                  className="relative flex-1"
+                  style={{ zIndex: isSearchFocused && searchQuery.trim().length > 0 ? 50 : 20 }}
+                >
+                  <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5 z-10" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onFocus={() => setIsSearchFocused(true)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === 'Escape') {
                         setIsSearchFocused(false);
-                      }}
-                      className="text-zinc-400 hover:text-white p-1"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  <span className="hidden sm:inline-block text-[10px] font-mono text-zinc-500 bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">
-                    /
-                  </span>
-                </div>
-
-                {/* Permanent Topic Pills for Easy 1-Click Filtering */}
-                <div className="pt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs no-scrollbar">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 mr-1 shrink-0">
-                    Topics:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setIsSearchFocused(false);
+                      }
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-xs transition-colors shrink-0 ${
-                      searchQuery === ''
-                        ? 'bg-white text-zinc-950 font-semibold'
-                        : 'bg-zinc-950 text-zinc-400 hover:text-zinc-200 border border-zinc-850 hover:bg-zinc-900'
-                    }`}
-                  >
-                    All Topics
-                  </button>
-                  {POPULAR_FIELDS.map((field) => {
-                    const isActive = searchQuery.toLowerCase() === field.query.toLowerCase();
-                    return (
+                    placeholder="Search creators by niche, city, handle, or Instagram format..."
+                    className="w-full pl-11 pr-14 min-h-[44px] py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"
+                  />
+                  <div className="absolute right-3.5 top-2.5 flex items-center gap-1.5 z-10">
+                    {searchQuery && (
                       <button
-                        key={field.label}
                         type="button"
                         onClick={() => {
-                          if (isActive) {
-                            setSearchQuery('');
-                          } else {
-                            setSearchQuery(field.query);
-                          }
+                          setSearchQuery('');
                           setIsSearchFocused(false);
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-xs transition-colors shrink-0 flex items-center gap-1 ${
-                          isActive
-                            ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                            : 'bg-zinc-950 text-zinc-400 hover:text-zinc-200 border border-zinc-850 hover:bg-zinc-900'
-                        }`}
+                        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-1"
+                        aria-label="Clear search"
                       >
-                        <span>{field.label}</span>
-                        {isActive && <Check className="w-3 h-3 text-zinc-950" />}
+                        <X className="w-3.5 h-3.5" />
                       </button>
-                    );
-                  })}
-                </div>
+                    )}
+                    <span className="hidden sm:inline-block text-[10px] font-mono text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700">
+                      /
+                    </span>
+                  </div>
 
-                {/* Live Suggestions Dropdown (Only appears when user is actively typing a query, with guaranteed solid opaque background) */}
-                {isSearchFocused && searchQuery.trim().length > 0 && (
-                  <div 
-                    className="absolute top-full left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 shadow-2xl p-4 space-y-3 ring-1 ring-zinc-200 dark:ring-white/10 backdrop-blur-xl"
-                    style={{ zIndex: 9999 }}
-                    onMouseDown={(e) => e.preventDefault()}
-                  >
-                    {/* Header */}
-                    <div className="flex items-center justify-between text-[11px] font-mono uppercase text-zinc-400 pb-2 border-b border-zinc-800">
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Creators matching &ldquo;{searchQuery}&rdquo; ({searchDropdownCreators.length})</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setIsSearchFocused(false)}
-                        className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-[10px] transition-colors"
-                      >
-                        Close ✕
-                      </button>
-                    </div>
-
-                    {/* Matching Creators */}
-                    {searchDropdownCreators.length === 0 ? (
-                      <div className="py-4 text-center text-xs text-zinc-500">
-                        No creators found matching &ldquo;{searchQuery}&rdquo;. Press Enter or browse through the topic tags above.
+                  {/* Live Suggestions Dropdown */}
+                  {isSearchFocused && searchQuery.trim().length > 0 && (
+                    <div
+                      className="absolute top-full left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 shadow-2xl p-4 space-y-3 ring-1 ring-zinc-200 dark:ring-white/10"
+                      style={{ zIndex: 9999 }}
+                      onMouseDown={(e) => e.preventDefault()}
+                    >
+                      <div className="flex items-center justify-between text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400 pb-2 border-b border-zinc-200 dark:border-zinc-800">
+                        <span className="flex items-center gap-1.5">
+                          <Search className="w-3.5 h-3.5 text-rose-500" />
+                          <span>Creators matching &ldquo;{searchQuery}&rdquo; ({searchDropdownCreators.length})</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsSearchFocused(false)}
+                          className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[10px] transition-colors"
+                        >
+                          Close ✕
+                        </button>
                       </div>
-                    ) : (
-                      <div className="max-h-72 overflow-y-auto space-y-2 pr-1 no-scrollbar">
-                        {searchDropdownCreators.slice(0, 6).map((c) => (
-                          <div
-                            key={c.id}
-                            className="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 hover:border-zinc-700 transition-all flex items-center justify-between gap-3 group"
-                          >
-                            <div 
-                              onClick={() => {
-                                handleSelectCreator(c);
-                                setIsSearchFocused(false);
-                              }}
-                              className="flex items-center gap-3 cursor-pointer min-w-0 flex-1"
-                            >
-                              <img
-                                src={c.avatar}
-                                alt={c.name}
-                                className="w-10 h-10 rounded-full object-cover border border-zinc-700 bg-zinc-900 shrink-0"
-                              />
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs font-semibold text-white group-hover:text-zinc-200 truncate">
-                                    {c.name}
-                                  </span>
-                                  {c.isVerified && (
-                                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-zinc-400 truncate">
-                                  {c.specialization}
-                                </p>
-                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-mono mt-0.5">
-                                  <span className="text-emerald-400 font-medium">₹{c.hourlyRate.toLocaleString('en-IN')}/hr</span>
-                                  <span>•</span>
-                                  <span>{c.tools.slice(0, 3).join(', ')}</span>
-                                </div>
-                              </div>
-                            </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleOpenChat(c);
-                                  setIsSearchFocused(false);
-                                }}
-                                className="px-2.5 py-1 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center gap-1"
-                              >
-                                <MessageSquare className="w-3 h-3 text-zinc-400" />
-                                <span>Chat</span>
-                              </button>
-                              <button
-                                type="button"
+                      {searchDropdownCreators.length === 0 ? (
+                        <div className="py-4 text-center text-xs text-zinc-500">
+                          No creators found matching &ldquo;{searchQuery}&rdquo;. Try another niche, city, or category below.
+                        </div>
+                      ) : (
+                        <div className="max-h-72 overflow-y-auto space-y-2 pr-1 no-scrollbar">
+                          {searchDropdownCreators.slice(0, 6).map((c) => (
+                            <div
+                              key={c.id}
+                              className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 transition-all flex items-center justify-between gap-3 group"
+                            >
+                              <div
                                 onClick={() => {
                                   handleSelectCreator(c);
                                   setIsSearchFocused(false);
                                 }}
-                                className="px-2.5 py-1 text-xs font-medium rounded-lg bg-white hover:bg-zinc-200 text-zinc-950"
+                                className="flex items-center gap-3 cursor-pointer min-w-0 flex-1"
                               >
-                                Profile
-                              </button>
+                                <img
+                                  src={c.avatar}
+                                  alt={c.name}
+                                  className="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                                      {c.name}
+                                    </span>
+                                    {c.isVerified && (
+                                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                                    {c.specialization}
+                                  </p>
+                                  <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-mono mt-0.5">
+                                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">₹{c.hourlyRate.toLocaleString('en-IN')}/collab</span>
+                                    <span>•</span>
+                                    <span className="truncate">{c.tools.slice(0, 3).join(', ')}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleOpenChat(c);
+                                    setIsSearchFocused(false);
+                                  }}
+                                  className="px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 flex items-center gap-1"
+                                >
+                                  <MessageSquare className="w-3 h-3 text-zinc-400" />
+                                  <span>Chat</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleSelectCreator(c);
+                                    setIsSearchFocused(false);
+                                  }}
+                                  className="px-2.5 py-1 text-xs font-medium rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-950"
+                                >
+                                  Profile
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Filters Row: Tools Used, Content Type, Verified Toggle & Sort */}
-              <div 
-                className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-1"
-                style={{ zIndex: 10 }}
-              >
-                
-                {/* Dropdowns */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  
-                  {/* Tools Used Filter Dropdown */}
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                      Tool:
-                    </span>
-                    <select
-                      value={selectedTool}
-                      onChange={(e) => setSelectedTool(e.target.value)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-200 bg-zinc-950 border border-zinc-800 focus:outline-none focus:border-zinc-600"
-                    >
-                      {TOOL_OPTIONS.map((tool) => (
-                        <option key={tool} value={tool} className="bg-zinc-950">{tool}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Content Type Filter Dropdown */}
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                      Format:
-                    </span>
-                    <select
-                      value={selectedContentType}
-                      onChange={(e) => setSelectedContentType(e.target.value)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-200 bg-zinc-950 border border-zinc-800 focus:outline-none focus:border-zinc-600"
-                    >
-                      {CONTENT_TYPE_OPTIONS.map((type) => (
-                        <option key={type} value={type} className="bg-zinc-950">{type}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Verified Only Toggle */}
-                  <button
-                    onClick={() => setVerifiedOnly(!verifiedOnly)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                      verifiedOnly
-                        ? 'bg-zinc-800 text-emerald-400 border-zinc-700'
-                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-zinc-200'
-                    }`}
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Verified Only</span>
-                  </button>
-
-                  {/* Reset Filters */}
-                  {hasActiveFilters && (
-                    <button
-                      onClick={resetFilters}
-                      className="text-xs text-zinc-500 hover:text-white flex items-center gap-1 px-2 py-1"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Reset</span>
-                    </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
 
-                {/* Sort Dropdown */}
-                <div className="flex items-center gap-1.5 self-end lg:self-auto">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                    Sort:
-                  </span>
+                {/* Inline Filters Popover Trigger + Sort */}
+                <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0" ref={filtersContainerRef}>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setFiltersOpen((prev) => !prev)}
+                      className={`inline-flex items-center gap-2 px-4 min-h-[44px] sm:min-h-0 py-2.5 rounded-2xl text-xs font-medium border shadow-sm transition-colors whitespace-nowrap ${
+                        filtersOpen || activeAdvancedFilterCount > 0
+                          ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 border-zinc-900 dark:border-white'
+                          : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300'
+                      }`}
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>Filters</span>
+                      {activeAdvancedFilterCount > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-600 text-white">
+                          {activeAdvancedFilterCount}
+                        </span>
+                      )}
+                    </button>
+
+                    {filtersOpen && (
+                      <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[calc(100vw-2rem)] max-w-[340px] sm:w-96 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl p-4 space-y-4 z-50">
+                        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-2.5">
+                          <span className="text-xs font-semibold text-zinc-900 dark:text-white">Filter Creators</span>
+                          <div className="flex items-center gap-3">
+                            {hasActiveFilters && (
+                              <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="text-[11px] font-medium text-rose-600 hover:underline flex items-center gap-1"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Reset all</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setFiltersOpen(false)}
+                              className="text-zinc-400 hover:text-zinc-700 dark:hover:text-white"
+                              aria-label="Close filters"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div>
+                            <label className="block text-[11px] font-medium text-zinc-500 mb-1">Instagram Format / Tool</label>
+                            <select
+                              value={selectedTool}
+                              onChange={(e) => setSelectedTool(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none"
+                            >
+                              {TOOL_OPTIONS.map((tool) => (
+                                <option key={tool} value={tool}>{tool}</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-zinc-500 mb-1">Media Type</label>
+                            <select
+                              value={selectedContentType}
+                              onChange={(e) => setSelectedContentType(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none"
+                            >
+                              {CONTENT_TYPE_OPTIONS.map((type) => (
+                                <option key={type} value={type}>{type}</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-zinc-500 mb-1">Creator Niche</label>
+                            <select
+                              value={selectedSpecialization}
+                              onChange={(e) => setSelectedSpecialization(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none"
+                            >
+                              {SPECIALIZATION_OPTIONS.map((spec) => (
+                                <option key={spec} value={spec}>
+                                  {spec === 'All Specializations' ? 'All Niches' : spec}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <label className="flex items-center justify-between pt-1 cursor-pointer">
+                            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                              Verified Creators Only
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={verifiedOnly}
+                              onChange={(e) => setVerifiedOnly(e.target.checked)}
+                              className="h-4 w-4 accent-zinc-900 rounded"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <select
                     value={sortBy}
                     onChange={(e: any) => setSortBy(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-200 bg-zinc-950 border border-zinc-800 focus:outline-none focus:border-zinc-600"
+                    aria-label="Sort creators"
+                    className="px-3.5 min-h-[44px] sm:min-h-0 py-2.5 rounded-2xl text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm focus:outline-none"
                   >
-                    <option value="rating">Top Rated (Stars)</option>
+                    <option value="rating">Top Rated</option>
                     <option value="projects">Most Campaigns</option>
                     <option value="rate-low">Rate: Low to High</option>
                     <option value="rate-high">Rate: High to Low</option>
                   </select>
                 </div>
-
               </div>
 
-              {/* Specialization Quick Pills */}
-              <div 
-                className="relative z-10 pt-3 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar"
-                style={{ zIndex: 10 }}
-              >
-                <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 mr-1 shrink-0">
-                  Disciplines:
-                </span>
-                {SPECIALIZATION_OPTIONS.map((spec) => (
+              {/* Row 2: Single Sleek Category Pill Strip */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  {CATEGORY_TABS.map((tab) => {
+                    const isActive =
+                      tab.query === ''
+                        ? searchQuery === ''
+                        : searchQuery.toLowerCase() === tab.query.toLowerCase();
+                    return (
+                      <button
+                        key={tab.label}
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery(isActive && tab.query !== '' ? '' : tab.query);
+                          setIsSearchFocused(false);
+                        }}
+                        className={`px-3.5 min-h-[38px] sm:min-h-0 py-1.5 rounded-full text-xs whitespace-nowrap transition-all shrink-0 border ${
+                          isActive
+                            ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold border-zinc-900 dark:border-white shadow-sm'
+                            : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 hover:text-zinc-950'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {hasActiveFilters && (
                   <button
-                    key={spec}
-                    onClick={() => setSelectedSpecialization(spec)}
-                    className={`px-3 py-1 rounded-lg whitespace-nowrap text-xs transition-colors shrink-0 ${
-                      selectedSpecialization === spec
-                        ? 'bg-white text-zinc-950 font-semibold'
-                        : 'bg-zinc-950 text-zinc-400 hover:text-zinc-200 border border-zinc-850 hover:bg-zinc-900'
-                    }`}
+                    type="button"
+                    onClick={resetFilters}
+                    className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center gap-1 shrink-0 px-2 py-1"
                   >
-                    {spec === 'All Specializations' ? 'All Disciplines' : spec}
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Clear</span>
                   </button>
-                ))}
+                )}
               </div>
             </FadeInSection>
 
             {/* Results Counter Bar */}
             <FadeInSection delayMs={160} className="space-y-5" enableGlow={false}>
-              <div className="flex items-center justify-between text-xs text-zinc-400 mb-1 px-1">
+              <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-1 px-1">
                 <p>
-                  Showing <strong className="text-zinc-100 font-semibold">{filteredCreators.length}</strong> specialized Gen-AI creators
-                  {selectedTool !== 'All Tools' && <span> with <strong className="text-zinc-200">{selectedTool}</strong></span>}
-                  {selectedContentType !== 'All Types' && <span> for <strong className="text-zinc-200">{selectedContentType}</strong></span>}
+                  Showing <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">{filteredCreators.length}</strong> Instagram creators
+                  {selectedTool !== 'All Formats & Tools' && <span> for <strong className="text-zinc-800 dark:text-zinc-200">{selectedTool}</strong></span>}
+                  {selectedContentType !== 'All Types' && <span> in <strong className="text-zinc-800 dark:text-zinc-200">{selectedContentType}</strong></span>}
                 </p>
                 
-                <div className="hidden sm:flex items-center gap-2 text-zinc-400">
+                <div className="hidden sm:flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span className="font-mono text-[11px]">Workflows Audited For Commercial IP</span>
+                  <span className="font-mono text-[11px]">Paid Partnership &amp; Whitelisting Ready</span>
                 </div>
               </div>
 
@@ -929,26 +938,26 @@ export default function Home() {
                     <h3 className="text-base font-semibold text-white">
                       No creators found
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
-                      No verified AI creators match &quot;{searchQuery || selectedTool}&quot;. Try broadening your filter selection.
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                      No Instagram creators match &quot;{searchQuery || selectedTool}&quot;. Try broadening your filter selection.
                     </p>
                   </div>
 
                   <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
                     <button
                       onClick={resetFilters}
-                      className="px-4 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors"
+                      className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs transition-colors"
                     >
                       Reset Filters
                     </button>
                     <button
                       onClick={() => {
                         resetFilters();
-                        setSelectedTool('Veo');
+                        setSelectedTool('Instagram Reels');
                       }}
-                      className="px-3 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-900 text-zinc-300 text-xs border border-zinc-800"
+                      className="px-3 py-2 rounded-lg bg-white hover:bg-zinc-50 dark:bg-zinc-950 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs border border-zinc-200 dark:border-zinc-800"
                     >
-                      Veo Creators
+                      Reels Creators
                     </button>
                   </div>
                 </div>
@@ -956,17 +965,17 @@ export default function Home() {
             </FadeInSection>
 
             {/* Bottom Callout: Need custom brief? */}
-            <FadeInSection delayMs={200} className="mt-14 bg-zinc-900/50 rounded-2xl p-6 sm:p-8 border border-zinc-800 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+            <FadeInSection delayMs={200} className="mt-14 bg-white dark:bg-zinc-900/50 rounded-2xl p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
               <div className="space-y-1 text-center md:text-left">
-                <div className="inline-flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
-                  <span>Custom Multi-Model Pipeline?</span>
+                <div className="inline-flex items-center gap-1.5 text-rose-600 dark:text-zinc-400 text-xs font-medium">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Planning an Instagram Campaign?</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
-                  Post an AI Campaign Brief & Receive Targeted Proposals
+                <h3 className="text-xl sm:text-2xl font-semibold text-zinc-950 dark:text-white tracking-tight">
+                  Post a Creator Brief &amp; Get Smart Matches
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 max-w-xl font-normal leading-relaxed">
-                  Use our AI Brief Co-Pilot (Groq Llama-3 / Google Gemini) to convert concepts into production parameters, seed targets, and commercial clearance specs.
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl font-normal leading-relaxed">
+                  Outline your Reels, Carousel, or Story deliverables, campaign budget, and whitelisting rights to match with vetted Instagram creators.
                 </p>
               </div>
 
@@ -976,7 +985,7 @@ export default function Home() {
                   setBuilderTargetCreator(null);
                   setCurrentView('brief-builder');
                 }}
-                className="px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-200 font-semibold text-xs sm:text-sm text-zinc-950 transition-colors shrink-0"
+                className="px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 font-semibold text-xs sm:text-sm text-white dark:text-zinc-950 transition-colors shrink-0"
               >
                 Create Campaign Brief
               </button>
@@ -1082,16 +1091,6 @@ export default function Home() {
         }}
       />
 
-      {/* Floating Camera Symbol Gemini AI System Assistant */}
-      <SystemAssistantModal
-        isOpen={systemAssistantOpen}
-        onClose={() => setSystemAssistantOpen(false)}
-        onOpen={() => setSystemAssistantOpen(true)}
-        geminiKey={geminiKey}
-      />
-
-      {/* Global Modals */}
-
       {/* 1. Auth & Role-Based Registration Modal */}
       <AuthModal
         isOpen={authModalOpen}
@@ -1100,16 +1099,6 @@ export default function Home() {
         initialMode={authModalInitialMode}
         initialRole={authModalInitialRole}
         onLoginSuccess={handleLoginSuccess}
-      />
-
-      {/* 2. API Config Modal (Groq / Gemini) */}
-      <ApiConfigModal
-        isOpen={apiConfigModalOpen}
-        onClose={() => setApiConfigModalOpen(false)}
-        currentUser={currentUser}
-        groqKey={groqKey}
-        geminiKey={geminiKey}
-        onSaveKeys={handleSaveApiKeys}
       />
 
       {/* 3. Portfolio Detail Modal (Click-to-Inspect) */}
@@ -1158,25 +1147,24 @@ export default function Home() {
         </div>
       )}
 
-      {/* Minimal Footer */}
-      <footer className="border-t border-zinc-850 bg-zinc-950 py-8 text-xs text-zinc-500 relative z-10">
+      {/* Minimal Editorial Footer */}
+      <footer className="border-t border-zinc-200 dark:border-zinc-850 bg-white dark:bg-zinc-950 py-8 text-xs text-zinc-500 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-5 h-5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center justify-center font-bold text-[10px]">
+            <div className="w-5 h-5 rounded bg-zinc-900 dark:bg-zinc-800 text-white dark:text-zinc-200 flex items-center justify-center font-bold text-[10px]">
               GC
             </div>
-            <span className="font-semibold text-zinc-200 text-xs">GenCraft</span>
-            <span className="text-zinc-700">•</span>
-            <span>Enterprise Generative AI Creator Platform</span>
+            <span className="font-semibold text-zinc-900 dark:text-zinc-200 text-xs">GenCraft</span>
+            <span className="text-zinc-300 dark:text-zinc-700">•</span>
+            <span>Instagram Brand &amp; Creator Collaboration Platform</span>
           </div>
-          <div className="flex items-center gap-5 text-xs text-zinc-400">
-            <button onClick={() => setCurrentView('discovery')} className="hover:text-white transition-colors">Discover</button>
-            <button onClick={() => setCurrentView('brief-builder')} className="hover:text-white transition-colors">Brief Co-Pilot</button>
-            <button onClick={() => setCurrentView('briefs-feed')} className="hover:text-white transition-colors">Campaign Briefs</button>
-            <button onClick={() => setCurrentView('workspace')} className="hover:text-emerald-400 text-emerald-400 font-medium transition-colors">Workspace</button>
-            <button onClick={() => handleOpenChat()} className="hover:text-white transition-colors">Direct Messages</button>
-            <button onClick={() => setSystemAssistantOpen(true)} className="hover:text-emerald-400 transition-colors">AI Assistant</button>
-            <span className="text-zinc-600">© 2025 GenCraft</span>
+          <div className="flex items-center gap-5 text-xs text-zinc-500 dark:text-zinc-400">
+            <button onClick={() => setCurrentView('discovery')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Discover</button>
+            <button onClick={() => setCurrentView('brief-builder')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Brief Builder</button>
+            <button onClick={() => setCurrentView('briefs-feed')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Campaign Briefs</button>
+            <button onClick={() => setCurrentView('workspace')} className="hover:text-emerald-700 text-emerald-600 dark:text-emerald-400 font-medium transition-colors">Workspace</button>
+            <button onClick={() => handleOpenChat()} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Direct Messages</button>
+            <span className="text-zinc-400 dark:text-zinc-600">© 2026 GenCraft</span>
           </div>
         </div>
       </footer>

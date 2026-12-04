@@ -40,30 +40,36 @@ interface ConceptGroup {
 
 const DOMAIN_CONCEPTS: Record<string, ConceptGroup> = {
   smartphone_tech: {
-    keywords: ['smartphone', 'phone', 'mobile', 'electronics', 'gadget', 'hardware', 'device', 'futuristic', 'tech', 'cyber'],
-    tools: ['Flux.1', 'Veo', 'Kling'],
-    skills: ['Product Packshots', 'Studio Lighting', 'CAD', 'Automotive & Speed Direction', 'Photorealistic Product Visualist'],
+    keywords: ['smartphone', 'phone', 'mobile', 'electronics', 'gadget', 'hardware', 'device', 'unboxing', 'tech', 'cyber'],
+    tools: ['Instagram Reels', 'Premiere Pro', 'Sony Alpha 4K'],
+    skills: ['Instagram Reels Direction', 'Smartphone Unboxing', 'Paid Ad Hooks', 'Automotive & Speed Storytelling'],
   },
   luxury_commercial: {
-    keywords: ['luxury', 'premium', 'high-end', 'commercial', 'prestige', 'packshot', 'perfume', 'cosmetics', 'watch', 'editorial'],
-    tools: ['Flux.1', 'Kling', 'Veo'],
-    skills: ['Studio Lighting', 'Color Grading', 'Photorealistic Product Visualist', 'Commercial Prompting'],
+    keywords: ['luxury', 'premium', 'high-end', 'commercial', 'prestige', 'packshot', 'perfume', 'cosmetics', 'watch', 'editorial', 'skincare'],
+    tools: ['Instagram Carousel', 'Lightroom', 'Instagram Reels', 'UGC Video'],
+    skills: ['Studio Lighting', 'Lightroom Grading', 'Product Photography', 'Skincare Routine Reels', 'Fashion Lookbook Carousels'],
   },
-  generative_video: {
-    keywords: ['video', 'generative video', 'motion', 'cinematic', 'film', 'filmmaker', 'director', 'footage', 'animation', 'render', 'turntable', 'camera path'],
-    tools: ['Veo', 'Kling', 'Sora', 'Pika', 'Runway'],
-    skills: ['Cinematic Prompting', 'Camera Motion Paths', 'Latent Motion Synthesis', 'Automotive & Speed Direction', 'Character Motion'],
+  reels_video: {
+    keywords: ['video', 'reel', 'reels', 'motion', 'cinematic', 'film', 'filmmaker', 'director', 'footage', 'ugc', 'storytelling', 'stories'],
+    tools: ['Instagram Reels', 'Instagram Stories', 'Premiere Pro', 'CapCut Pro', 'UGC Video'],
+    skills: ['Instagram Reels Direction', 'Travel Reels', 'GRWM Reels', 'UGC Video Ads'],
   },
   lighting_visual: {
-    keywords: ['lighting', 'cinematic lighting', 'rim light', 'strobe', 'reflections', 'photorealistic', 'photorealism', 'hyperrealistic', 'anamorphic', '8k', 'imax'],
-    tools: ['Flux.1', 'Veo', 'Kling'],
-    skills: ['Studio Lighting', 'Cinematic Prompting', 'Color Calibration', 'Latent Upscaling'],
+    keywords: ['lighting', 'cinematic lighting', 'rim light', 'daylight', 'flatlay', 'photorealistic', 'editorial', '4k', 'macro'],
+    tools: ['Lightroom', 'Instagram Carousel', 'Sony Alpha 4K', 'Studio Photography'],
+    skills: ['Studio Lighting', 'Product Photography', 'Color Grading', 'Lightroom'],
   },
   aspect_ratio_vertical: {
     keywords: ['vertical', '9:16', 'reels', 'tiktok', 'shorts', 'stories'],
-    tools: [],
+    tools: ['Instagram Reels', 'Instagram Stories'],
     skills: [],
     aspectRatios: ['9:16'],
+  },
+  aspect_ratio_portrait: {
+    keywords: ['carousel', '4:5', 'lookbook', 'portrait', 'flatlay'],
+    tools: ['Instagram Carousel', 'Lightroom'],
+    skills: [],
+    aspectRatios: ['4:5'],
   },
   aspect_ratio_horizontal: {
     keywords: ['horizontal', '16:9', 'landscape', 'broadcast', 'youtube', 'tv', 'widescreen'],
@@ -72,20 +78,20 @@ const DOMAIN_CONCEPTS: Record<string, ConceptGroup> = {
     aspectRatios: ['16:9'],
   },
   licensing_commercial: {
-    keywords: ['commercial', 'commercial usage', 'worldwide', 'buyout', 'advertising', 'paid ads', 'rights', 'licensing'],
+    keywords: ['commercial', 'commercial usage', 'worldwide', 'buyout', 'advertising', 'paid ads', 'whitelisting', 'rights', 'licensing'],
     tools: [],
     skills: [],
     licensingHints: { scope: 'Full Buyout', territory: 'Worldwide', channel: 'Paid Advertising' },
   },
   sonic_audio: {
-    keywords: ['voice', 'voiceover', 'voice actor', 'sonic', 'audio', 'sound', 'dubbing', 'multilingual', 'narration', 'music', 'soundscape'],
-    tools: ['ElevenLabs'],
-    skills: ['ElevenLabs Voice Design', 'Multilingual Dubbing', 'Spatial Sound FX', 'Sonic Branding', 'Audio Foley'],
+    keywords: ['voice', 'voiceover', 'voice actor', 'sonic', 'audio', 'sound', 'dubbing', 'multilingual', 'narration', 'music', 'asmr', 'podcast'],
+    tools: ['Audio & Voiceover', 'Sound Design'],
+    skills: ['Audio & Voiceover', 'Multilingual Narration', 'ASMR Product Reels', 'Sound Mastering'],
   },
-  animation_mascot: {
-    keywords: ['animation', 'animator', 'mascot', '3d mascot', 'claymation', 'cartoon', 'character', 'anime'],
-    tools: ['Kling', 'Sora', 'Pika'],
-    skills: ['3D Mascots & Character Animation', 'Character Consistency', 'Pika Animation'],
+  lifestyle_ugc: {
+    keywords: ['ugc', 'grwm', 'lifestyle', 'skincare', 'fitness', 'food', 'recipe', 'travel', 'story'],
+    tools: ['UGC Video', 'Instagram Stories', 'CapCut Pro', 'Instagram Reels'],
+    skills: ['UGC Video', 'GRWM Reels', 'Skincare Demos', 'Instagram Stories'],
   },
 };
 
@@ -364,8 +370,8 @@ export function searchCreators(
 
   let candidatePool = [...creators];
 
-  // 1. Structured Tool Filter
-  if (tool && tool !== 'All Tools') {
+  // 1. Structured Tool / Format Filter
+  if (tool && tool !== 'All Tools' && tool !== 'All Formats & Tools') {
     candidatePool = candidatePool.filter(c =>
       c.tools.some(t => t.toLowerCase() === tool.toLowerCase())
     );

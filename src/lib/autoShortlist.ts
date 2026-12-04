@@ -1,5 +1,5 @@
 import { Brief, Creator, AutoShortlistProposal, ShortlistCandidate, ExcludedCandidate, AuditLogEntry } from '../types';
-import { rankCreatorsForBrief } from './matching';
+import { classifyContentMedium, rankCreatorsForBrief } from './matching';
 import { evaluateLicensingCompatibility } from './licensing';
 
 export interface GenerateShortlistOptions {
@@ -29,10 +29,8 @@ export function generateAutoShortlistProposal({
       return;
     }
 
-    // Check 2: Content type mismatch (e.g. video creator requested, but creator only does audio)
-    const isVideoBrief = brief.contentType.toLowerCase().includes('video');
-    const isImageBrief = brief.contentType.toLowerCase().includes('image');
-    const isAudioBrief = brief.contentType.toLowerCase().includes('audio');
+    // Check 2: Content type mismatch (e.g. video/reels creator requested, but creator only does audio)
+    const { isVideo: isVideoBrief, isImage: isImageBrief, isAudio: isAudioBrief } = classifyContentMedium(brief.contentType);
 
     const hasMatchingPortfolio = c.portfolio.some(p => {
       if (isVideoBrief && p.type === 'video') return true;

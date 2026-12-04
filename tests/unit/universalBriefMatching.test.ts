@@ -60,21 +60,21 @@ export async function runUniversalBriefMatchingTests(): Promise<void> {
     console.log(`  ✅ [PASS] 2. Enterprise B2B SaaS Campaign: Top match "${run.matches[0].creator.name}" with score ${run.matches[0].finalScore}%.`);
   }
 
-  // TEST 3: Generative-AI fantasy game trailer
+  // TEST 3: Gaming & lifestyle visual storytelling Reel
   {
-    const prompt = 'Generative-AI fantasy game trailer featuring anime warrior combat with particle VFX, blade choreography, Studio Trigger animation style, 16:9 4K.';
+    const prompt = 'Gaming creator launch Reel featuring desk setup showcase, whip-pan transitions, and Instagram Stories Q&A takeover, 9:16.';
     const criteria = extractBriefCriteria(prompt);
     if (criteria.industry !== 'gaming') {
       throw new Error(`Test 3 Failed: Expected gaming industry, got ${criteria.industry}`);
     }
 
     const run = executeUniversalBriefMatching(prompt, MOCK_CREATORS);
-    // Ananya Nair (creator-2) specializes in animated character motion and warrior combat (Malabar Cyber Warrior)
-    const hasCombatCreator = run.matches.slice(0, 3).some(m => m.creator.specialization.toLowerCase().includes('animat') || m.creator.bio.toLowerCase().includes('kling'));
-    if (!hasCombatCreator) {
-      throw new Error('Test 3 Failed: Top matches lack animation or combat specialist.');
+    // Ananya Nair (creator-2) has gaming setup Reel & Stories in portfolio
+    const hasGamingCreator = run.matches.slice(0, 3).some(m => m.creator.id === 'creator-2' || m.creator.specialization.toLowerCase().includes('storytelling'));
+    if (!hasGamingCreator) {
+      throw new Error('Test 3 Failed: Top matches lack gaming/storytelling specialist.');
     }
-    console.log(`  ✅ [PASS] 3. Fantasy Game Trailer: Top match "${run.matches[0].creator.name}" evaluated with evidence-based ranking.`);
+    console.log(`  ✅ [PASS] 3. Gaming Lifestyle Reel: Top match "${run.matches[0].creator.name}" evaluated with evidence-based ranking.`);
   }
 
   // TEST 4: Regional-language food campaign
@@ -123,20 +123,20 @@ export async function runUniversalBriefMatchingTests(): Promise<void> {
     console.log(`  ✅ [PASS] 6. Luxury Product Photography: Top match "${topMatch.creator.name}" accurately matched watch portfolio.`);
   }
 
-  // TEST 7: Campaign requiring named AI tools (Veo + Kling)
+  // TEST 7: Campaign requiring named Instagram formats & tools (Instagram Reels + Premiere Pro + Sound Design)
   {
-    const prompt = 'Automotive speed commercial requiring named AI tools Veo and Kling for fluid tracking and wheel dynamics, plus ElevenLabs engine acoustics.';
+    const prompt = 'Automotive night drive launch requiring Instagram Reels and Premiere Pro for rolling footage, plus Sound Design acoustics.';
     const criteria = extractBriefCriteria(prompt);
-    if (!criteria.tools.includes('Veo') || !criteria.tools.includes('Kling') || !criteria.tools.includes('ElevenLabs')) {
-      throw new Error(`Test 7 Failed: Expected Veo, Kling, ElevenLabs in tools, got ${JSON.stringify(criteria.tools)}`);
+    if (!criteria.tools.includes('Instagram Reels') || !criteria.tools.includes('Premiere Pro') || !criteria.tools.includes('Sound Design')) {
+      throw new Error(`Test 7 Failed: Expected Instagram Reels, Premiere Pro, Sound Design in tools, got ${JSON.stringify(criteria.tools)}`);
     }
 
     const run = executeUniversalBriefMatching(prompt, MOCK_CREATORS);
     const top = run.matches[0];
-    if (!top.matchedTools.includes('Veo') || !top.matchedTools.includes('Kling')) {
-      throw new Error('Test 7 Failed: Top match did not contain requested tools.');
+    if (!top.matchedTools.includes('Instagram Reels') || !top.matchedTools.includes('Premiere Pro')) {
+      throw new Error('Test 7 Failed: Top match did not contain requested formats/tools.');
     }
-    console.log(`  ✅ [PASS] 7. Named AI Tools Campaign: Correctly matched "${top.creator.name}" with certified tools: ${top.matchedTools.join(', ')}.`);
+    console.log(`  ✅ [PASS] 7. Named Instagram Formats Campaign: Correctly matched "${top.creator.name}" with: ${top.matchedTools.join(', ')}.`);
   }
 
   // TEST 8: Campaign describing a visual style without naming a category

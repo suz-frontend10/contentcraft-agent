@@ -1,12 +1,17 @@
 import fs from 'fs';
 import path from 'path';
 
-// Load .env variables for testing suite
+// Load .env / .env.local variables for testing suite
 if (typeof (process as any).loadEnvFile === 'function') {
-  try {
-    (process as any).loadEnvFile(path.resolve(process.cwd(), '.env'));
-  } catch (e) {
-    // ignore
+  for (const envFile of ['.env.local', '.env']) {
+    const envPath = path.resolve(process.cwd(), envFile);
+    if (fs.existsSync(envPath)) {
+      try {
+        (process as any).loadEnvFile(envPath);
+      } catch (e) {
+        // ignore
+      }
+    }
   }
 }
 

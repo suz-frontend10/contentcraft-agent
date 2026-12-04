@@ -43,9 +43,9 @@ interface CreatorProfileEditorProps {
 }
 
 const COMMON_AI_TOOLS = [
-  'Veo', 'Kling', 'Midjourney v6.1', 'Runway Gen-3 Alpha', 'Luma Dream Machine', 
-  'ElevenLabs', 'Flux.1 Pro', 'Stable Diffusion 3.5', 'Pika 2.0', 'Suno AI', 
-  'ComfyUI', 'Topaz Video AI'
+  'Instagram Reels', 'Instagram Stories', 'Instagram Carousel', 'UGC Video',
+  'Premiere Pro', 'Lightroom', 'CapCut Pro', 'Sony Alpha 4K',
+  'Audio & Voiceover', 'Sound Design', 'FPV Drone', 'Studio Photography'
 ];
 
 const COMMON_CATEGORIES = [
@@ -89,8 +89,8 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
   const [formItemRatio, setFormItemRatio] = useState('9:16');
   const [formItemDuration, setFormItemDuration] = useState('30s');
   const [formItemLanguage, setFormItemLanguage] = useState('Telugu');
-  const [formItemTools, setFormItemTools] = useState<string[]>(['Veo', 'ElevenLabs']);
-  const [formItemRole, setFormItemRole] = useState('AI Director');
+  const [formItemTools, setFormItemTools] = useState<string[]>(['Instagram Reels', 'Instagram Stories']);
+  const [formItemRole, setFormItemRole] = useState('Instagram Creator');
   const [formItemClient, setFormItemClient] = useState('');
   const [formItemVisibility, setFormItemVisibility] = useState<'public' | 'private'>('public');
   const [formItemFeatured, setFormItemFeatured] = useState<boolean>(false);
@@ -121,16 +121,16 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
         const fallbackCreator: Creator = {
           id: currentUser.id,
           name: currentUser.name,
-          handle: currentUser.handle || `@${currentUser.name.toLowerCase().replace(/\s+/g, '_')}.ai`,
-          headline: 'Generative AI Director & Visual Cinematographer',
-          avatar: currentUser.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(currentUser.name)}`,
-          specialization: currentUser.specialization || 'Commercial AI Filmmaking',
+          handle: currentUser.handle || `@${currentUser.name.toLowerCase().replace(/\s+/g, '.')}`,
+          headline: 'Instagram Content Creator & Visual Storyteller',
+          avatar: currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+          specialization: currentUser.specialization || 'Instagram Reels & UGC Creator',
           categories: ['Skincare & Beauty', 'Automotive & Speed'],
-          bio: currentUser.bio || 'AI Director crafting high-fidelity commercials with Veo, Kling, and Runway Gen-3.',
+          bio: currentUser.bio || 'Instagram creator crafting high-retention Reels, Carousels, and brand partnerships.',
           location: currentUser.location || 'Bengaluru, India',
           languages: ['English', 'Telugu'],
-          skills: currentUser.skills || ['Prompt Architecture', 'Lighting Simulation', 'Voice Dubbing'],
-          tools: currentUser.tools || ['Veo', 'Kling', 'Midjourney v6.1'],
+          skills: currentUser.skills || ['Instagram Reels', 'UGC Video', 'Storytelling'],
+          tools: currentUser.tools || ['Instagram Reels', 'Instagram Stories', 'CapCut Pro'],
           hourlyRate: currentUser.hourlyRate || 12000,
           projectRate: 45000,
           pricingModel: 'Hourly / Milestone',
@@ -244,8 +244,8 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
       setFormItemRatio(item.aspectRatio || '9:16');
       setFormItemDuration(item.duration || '30s');
       setFormItemLanguage(item.language || 'English');
-      setFormItemTools(item.tools || ['Veo', 'Kling']);
-      setFormItemRole(item.projectRole || 'AI Director');
+      setFormItemTools(item.tools || ['Instagram Reels', 'Instagram Stories']);
+      setFormItemRole(item.projectRole || 'Instagram Creator');
       setFormItemClient(item.client || '');
       setFormItemVisibility(item.visibility || 'public');
       setFormItemFeatured(Boolean(item.featured));
@@ -257,13 +257,13 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
       setFormItemThumbnail('');
       setFormItemDescription('');
       setFormItemCategory('Skincare & Beauty');
-      setFormItemStyle('Photorealistic Cinematic');
+      setFormItemStyle('Clean Editorial');
       setFormItemAudience('Gen Z');
       setFormItemRatio('9:16');
       setFormItemDuration('30s');
       setFormItemLanguage('Telugu');
-      setFormItemTools(['Veo', 'ElevenLabs']);
-      setFormItemRole('Lead AI Director');
+      setFormItemTools(['Instagram Reels', 'Instagram Stories']);
+      setFormItemRole('Instagram Creator');
       setFormItemClient('');
       setFormItemVisibility('public');
       setFormItemFeatured(false);
@@ -357,7 +357,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           setCreator(updatedCreator);
           setCompleteness(calculateProfileCompleteness(updatedCreator));
         }
-        showToast('New project published to portfolio and indexed for AI matching!');
+        showToast('New project published to your creator portfolio!');
       }
 
       setPortfolioModalOpen(false);
@@ -524,7 +524,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           {onPreviewPublicProfile && (
             <button
               onClick={() => onPreviewPublicProfile(creator.id)}
-              className="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors"
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <Eye className="w-3.5 h-3.5 text-zinc-400" />
               <span>Public Preview</span>
@@ -534,7 +534,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           <button
             onClick={handleSaveProfile}
             disabled={saving}
-            className="flex-1 sm:flex-initial px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? 'Saving...' : 'Save Profile'}</span>
@@ -551,7 +551,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               <span className="font-semibold text-white">Profile Completeness: {completeness.score}%</span>
             </div>
             <span className="text-[11px] font-mono text-zinc-400">
-              {completeness.score >= 80 ? 'Optimal for AI Match Engine' : 'Recommendations available'}
+              {completeness.score >= 80 ? 'Optimal for Smart Matching' : 'Recommendations available'}
             </span>
           </div>
 
@@ -576,10 +576,10 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 mb-6">
+      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 mb-6 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('info')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+          className={`min-h-[38px] sm:min-h-0 px-4 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'info' 
               ? 'bg-zinc-800 text-white font-semibold' 
               : 'text-zinc-400 hover:text-zinc-200'
@@ -589,7 +589,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('portfolio')}
-          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+          className={`min-h-[38px] sm:min-h-0 flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'portfolio' 
               ? 'bg-zinc-800 text-white font-semibold' 
               : 'text-zinc-400 hover:text-zinc-200'
@@ -602,7 +602,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('commercial')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+          className={`min-h-[38px] sm:min-h-0 px-4 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'commercial' 
               ? 'bg-zinc-800 text-white font-semibold' 
               : 'text-zinc-400 hover:text-zinc-200'
@@ -622,16 +622,16 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Avatar */}
-              <div className="flex items-center gap-4">
+              <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                 <img 
-                  src={creator.avatar} 
+                  src={creator.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'} 
                   alt={creator.name}
-                  className="w-16 h-16 rounded-xl object-cover bg-zinc-950 border border-zinc-700 shrink-0" 
+                  className="w-16 h-16 rounded-xl object-cover bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 shrink-0" 
                 />
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <label className="text-xs font-medium text-zinc-300 block">Avatar Photo</label>
-                  <div className="flex items-center gap-2">
-                    <label className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer border border-zinc-700 transition-colors inline-flex items-center gap-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                    <label className="w-fit px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer border border-zinc-700 transition-colors inline-flex items-center gap-1.5 shrink-0">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploadingMedia ? 'Uploading...' : 'Upload'}</span>
                       <input 
@@ -646,7 +646,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                       type="text" 
                       value={creator.avatar}
                       onChange={(e) => setCreator({ ...creator, avatar: e.target.value })}
-                      className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-300 font-mono focus:outline-none focus:border-zinc-700 truncate"
+                      className="w-full min-w-0 flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300 font-mono focus:outline-none focus:border-zinc-700 truncate"
                       placeholder="https://..."
                     />
                   </div>
@@ -654,10 +654,10 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               </div>
 
               {/* Cover Photo */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-xs font-medium text-zinc-300 block">Cover Banner Photo</label>
-                <div className="flex items-center gap-2">
-                  <label className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer border border-zinc-700 transition-colors inline-flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                  <label className="w-fit px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer border border-zinc-700 transition-colors inline-flex items-center gap-1.5 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload</span>
                     <input 
@@ -672,7 +672,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                     type="text" 
                     value={creator.coverImage || ''}
                     onChange={(e) => setCreator({ ...creator, coverImage: e.target.value })}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-300 font-mono focus:outline-none focus:border-zinc-700 truncate"
+                    className="w-full min-w-0 flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300 font-mono focus:outline-none focus:border-zinc-700 truncate"
                     placeholder="https://..."
                   />
                 </div>
@@ -711,7 +711,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                   type="text"
                   value={creator.headline || ''}
                   onChange={(e) => setCreator({ ...creator, headline: e.target.value })}
-                  placeholder="e.g. Lead Generative AI Cinematographer & Creative Technologist"
+                  placeholder="e.g. Beauty & Lifestyle Instagram Reels Creator"
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-700"
                 />
               </div>
@@ -777,11 +777,11 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
             </div>
           </div>
 
-          {/* AI Tools & Skills Stack */}
+          {/* Instagram Formats & Editing Stack */}
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Production AI Tools Stack</h3>
-              <span className="text-[11px] text-zinc-500 font-mono">Used for factor 3 AI matching</span>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Instagram Formats &amp; Production Stack</h3>
+              <span className="text-[11px] text-zinc-500 font-mono">Used for smart creator matching</span>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
@@ -804,7 +804,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
 
             {/* Quick Add Tool buttons */}
             <div className="pt-2">
-              <span className="text-[11px] text-zinc-400 block mb-1.5">Quick Add Verified Models:</span>
+              <span className="text-[11px] text-zinc-400 block mb-1.5">Quick Add Formats &amp; Tools:</span>
               <div className="flex flex-wrap gap-1.5">
                 {COMMON_AI_TOOLS.filter(t => !(creator.tools || []).includes(t)).map((t) => (
                   <button
@@ -824,7 +824,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                 type="text" 
                 value={newToolInput}
                 onChange={(e) => setNewToolInput(e.target.value)}
-                placeholder="Custom tool or proprietary model..."
+                placeholder="Custom Instagram format or editing tool..."
                 className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-700 flex-1 max-w-sm"
               />
               <button
@@ -835,7 +835,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                     setNewToolInput('');
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white transition-colors"
+                className="min-h-[38px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white transition-colors shrink-0 whitespace-nowrap"
               >
                 Add Tool
               </button>
@@ -872,7 +872,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               <Film className="w-10 h-10 text-zinc-600 mx-auto" />
               <h4 className="text-sm font-semibold text-white">No Portfolio Projects Yet</h4>
               <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                Add projects showcasing your AI video directing, aspect ratios, tools used, and creative briefs to start matching with brands.
+                Add projects showcasing your Instagram Reels, Carousels, Stories, aspect ratios, and brand briefs to start collaborating.
               </p>
               <button
                 onClick={() => openPortfolioModal()}
@@ -1085,7 +1085,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <label className="text-xs font-semibold text-white block">Availability Status</label>
-                    <p className="text-[11px] text-zinc-400">Display "Available Now" badge to brands browsing marketplace.</p>
+                    <p className="text-[11px] text-zinc-400">Display &quot;Available Now&quot; badge to brands browsing marketplace.</p>
                   </div>
 
                   <button
@@ -1244,7 +1244,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
 
               {/* Tools Multi-Select */}
               <div>
-                <label className="text-xs font-medium text-zinc-300 block mb-1">AI Tools Used in this Project</label>
+                <label className="text-xs font-medium text-zinc-300 block mb-1">Formats &amp; Tools Used in this Project</label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {COMMON_AI_TOOLS.map((t) => {
                     const isSelected = formItemTools.includes(t);

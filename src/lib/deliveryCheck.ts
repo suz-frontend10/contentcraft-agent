@@ -318,8 +318,16 @@ export function runDeliveryCheck(
     }
   }
 
-  // 3. Duration Limit Check (for Video)
-  const isVideoBrief = brief.contentType.toLowerCase().includes('video') || brief.contentType.toLowerCase().includes('film');
+  // 3. Duration Limit Check (for Video / Reels / Stories)
+  const ctLower = (brief.contentType || '').toLowerCase();
+  const isVideoBrief =
+    ctLower.includes('video') ||
+    ctLower.includes('film') ||
+    ctLower.includes('reels') ||
+    ctLower.includes('reel') ||
+    ctLower.includes('stories') ||
+    ctLower.includes('story') ||
+    ctLower.includes('ugc');
   if (isVideoBrief && metadata.durationSeconds !== undefined) {
     const maxDuration = brief.targetSpecs?.maxDurationSeconds || parseDurationConstraintSeconds(brief.duration);
     if (metadata.durationSeconds <= maxDuration) {

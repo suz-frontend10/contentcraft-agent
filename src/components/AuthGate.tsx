@@ -48,9 +48,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
   // Role-specific fields
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [companyName, setCompanyName] = useState('');
-  const [specialization, setSpecialization] = useState('AI Filmmaker & Commercial Director');
+  const [specialization, setSpecialization] = useState('Instagram Reels & UGC Creator');
   const [location, setLocation] = useState('Bengaluru, Karnataka');
-  const [selectedTools, setSelectedTools] = useState<string[]>(['Veo', 'Kling', 'ElevenLabs']);
+  const [selectedTools, setSelectedTools] = useState<string[]>(['Instagram Reels', 'Instagram Stories', 'CapCut Pro']);
   
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -179,7 +179,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
         companyName: role === 'brand' ? companyName.trim() : undefined,
         specialization: role === 'creator' ? specialization.trim() : undefined,
         bio: role === 'creator' 
-          ? `Verified Generative AI creator specialized in ${selectedTools.join(', ')}. Delivering high-fidelity commercials and motion graphics.`
+          ? `Verified Instagram creator specialized in ${selectedTools.join(', ')}. Creating high-retention Reels, Carousels, and brand partnerships.`
           : undefined,
         tools: role === 'creator' ? selectedTools : undefined,
         location: location,
@@ -288,13 +288,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
     handle: acc.handle,
     avatar: acc.avatar,
     specialization: specialization,
-    bio: `Specializing in ${specialization} with certified pipelines across ${selectedTools.join(', ')}. Open for brand commissions.`,
+    bio: `Instagram creator specializing in ${specialization} (${selectedTools.join(', ')}). Open for brand collaborations.`,
     location: location,
-    skills: ['Prompt Engineering', 'Keyframe Generation', 'Motion Interpolation', 'Seed Matching'],
+    skills: ['Instagram Reels', 'Storytelling', 'Brand UGC', 'Product Styling'],
     tools: selectedTools,
     isVerified: true,
     verifiedDetails: {
-      certifiedPipeline: 'Certified Neural Creator Protocol v1.0',
+      certifiedPipeline: 'Verified Instagram Creator Tier-1',
       auditDate: 'Today',
       safetyScore: 99.8,
       commercialRightsGuaranteed: true,
@@ -313,8 +313,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
         mediaUrl: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=1200&q=80',
         thumbnail: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=600&q=80',
         specificModel: selectedTools.join(' + '),
-        workflowDescription: `Synthesized via ${selectedTools.join(' -> ')} with deterministic seed locking.`,
-        aspectRatio: '16:9',
+        workflowDescription: `Shot and edited across ${selectedTools.join(' -> ')} in vertical Instagram format.`,
+        aspectRatio: '9:16',
         duration: '0:30',
         client: 'GenCraft Showcase',
       }
@@ -383,7 +383,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
             Welcome to GenCraft
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-md mx-auto">
-            The premier marketplace connecting verified Generative AI creators with national brand campaigns.
+            The marketplace connecting verified Instagram creators with brand partnerships and Reels campaigns.
           </p>
         </div>
 
@@ -579,8 +579,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
                       <Briefcase className={`w-4 h-4 ${role === 'creator' ? 'text-emerald-400' : 'text-zinc-500'}`} />
                       {role === 'creator' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
                     </div>
-                    <div className="font-bold text-xs text-white">AI Creator / Director</div>
-                    <div className="text-[10px] text-zinc-400">Offer Gen-AI services, portfolios & rates</div>
+                    <div className="font-bold text-xs text-white">Instagram Creator</div>
+                    <div className="text-[10px] text-zinc-400">Offer Reels, Stories, UGC &amp; collab rates</div>
                   </button>
 
                   <button
@@ -695,9 +695,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Primary Production AI Stack</label>
+                    <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Instagram Formats &amp; Production Stack</label>
                     <div className="flex flex-wrap gap-1.5">
-                      {['Veo', 'Kling', 'Sora', 'Flux.1', 'ElevenLabs', 'Pika'].map((t) => (
+                      {['Instagram Reels', 'Instagram Stories', 'Instagram Carousel', 'UGC Video', 'Premiere Pro', 'Lightroom', 'CapCut Pro'].map((t) => (
                         <button
                           key={t}
                           type="button"
@@ -746,7 +746,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
             <div className="grid grid-cols-2 gap-2 text-xs">
               <button
                 type="button"
-                onClick={() => setQuickCandidate('creator', 'male', 'Arjun Nambiar', 'arjun.ai@creators.in', 'AI Commercial Director & VFX Specialist')}
+                onClick={() => setQuickCandidate('creator', 'male', 'Arjun Nambiar', 'arjun.reels@creators.in', 'Tech & Lifestyle Reels Creator')}
                 className="p-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-left text-zinc-300 transition-colors"
               >
                 <span className="font-semibold text-white block">👨🏻‍💻 Arjun Nambiar</span>
@@ -755,7 +755,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthSuccess, onVoiceSpoken
 
               <button
                 type="button"
-                onClick={() => setQuickCandidate('creator', 'female', 'Priya Sharma', 'priya.cinema@ai.in', 'High-Fashion & Beauty Gen-AI Director')}
+                onClick={() => setQuickCandidate('creator', 'female', 'Priya Sharma', 'priya.editorial@creators.in', 'Fashion & Beauty Instagram Creator')}
                 className="p-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-left text-zinc-300 transition-colors"
               >
                 <span className="font-semibold text-white block">👩🏻‍🎨 Priya Sharma</span>

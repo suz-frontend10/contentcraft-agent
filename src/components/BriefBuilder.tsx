@@ -30,24 +30,24 @@ interface BriefBuilderProps {
 
 const IDEA_PRESETS = [
   {
-    label: '⚡ NovaPhone Hackathon Demo',
-    prompt: 'NovaPhone: Create a futuristic 30-second smartphone launch film. Showcase holographic display assembly, liquid metal casing, macro camera sweeps in rainy cyber city for Reels (9:16).',
+    label: '⚡ NovaPhone Launch Reel',
+    prompt: 'NovaPhone: 15-second Instagram Launch Reel (9:16) with hands-on titanium unboxing, night camera test, 3 Story link frames, and Paid Partnership whitelisting rights.',
   },
   {
-    label: 'Electric Supercar Commercial',
-    prompt: 'High-speed cinematic automotive film of an electric supercar moving through night metropolitan rain with hyperrealistic light reflections and sound design.',
+    label: 'EV Night Drive Reel',
+    prompt: '30-second evening test-drive Instagram Reel for our new electric car showing dashboard tech, cabin comfort, and interactive Story Q&A.',
   },
   {
-    label: 'Luxury Skincare Packshot',
-    prompt: 'Macro luxury cosmetics visual with fluid water simulations, amber glass refractions, and clean studio lighting.',
+    label: 'Skincare Serum Carousel & UGC',
+    prompt: 'Clean daylight 4:5 Instagram Carousel flatlay plus a 20-second morning skincare routine UGC Reel highlighting our botanical dropper serum.',
   },
   {
-    label: 'Technical Footwear Motion',
-    prompt: 'Futuristic technical athletic footwear exploding into exploded mechanical parts and reassembling in high-frame-rate 3D.',
+    label: 'Athleisure Marathon Story',
+    prompt: 'Morning run and street-style transition Reel in Delhi NCR featuring our running sneakers with 5 Story fit-check frames.',
   },
   {
-    label: '3D Brand Mascot Character',
-    prompt: 'Tactile stylized 3D character with photorealistic clay materials and dynamic character animation for enterprise onboarding.',
+    label: 'Organic Kitchen Recipe Reel',
+    prompt: 'Warm natural-light kitchen recipe Instagram Reel and Story series featuring our organic dairy and whole-grain staples.',
   }
 ];
 
@@ -69,93 +69,99 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [loadingStep, setLoadingStep] = useState('');
   const [hasGenerated, setHasGenerated] = useState(false);
-  const [activeProviderName, setActiveProviderName] = useState<string>('GenCraft Neural Engine');
+  const [activeProviderName, setActiveProviderName] = useState<string>('GenCraft Campaign Formatter');
 
   // Form Fields State
   const [title, setTitle] = useState('');
-  const [contentType, setContentType] = useState('AI Commercial Video');
-  const [style, setStyle] = useState('Cinematic Hyperrealism');
-  const [aspectRatio, setAspectRatio] = useState<'16:9' | '9:16' | '1:1' | '4:5'>('16:9');
+  const [contentType, setContentType] = useState('Instagram Reels (9:16)');
+  const [style, setStyle] = useState('Clean Editorial & High-Contrast');
+  const [aspectRatio, setAspectRatio] = useState<'16:9' | '9:16' | '1:1' | '4:5'>('9:16');
   const [commercialUse, setCommercialUse] = useState<'Full Buyout' | 'Licensed'>('Full Buyout');
   const [budget, setBudget] = useState('₹3,50,000 - ₹7,00,000');
   const [deadline, setDeadline] = useState('3-5 Days');
   const [description, setDescription] = useState('');
-  const [requiredTools, setRequiredTools] = useState<string[]>(['Veo', 'Kling']);
-  const [deliverables, setDeliverables] = useState<string[]>(['Master 4K Video', 'High-Res Keyframes', 'Seed Manifest']);
+  const [requiredTools, setRequiredTools] = useState<string[]>(['Instagram Reels', 'Instagram Stories']);
+  const [deliverables, setDeliverables] = useState<string[]>(['1x Main Instagram Reel (9:16)', '3x Story Frames with Link Sticker', 'Usage & Whitelisting Rights Agreement']);
 
   // Success State
   const [publishedSuccess, setPublishedSuccess] = useState(false);
   const [createdBrief, setCreatedBrief] = useState<Brief | null>(null);
 
-  // Client-side neural brief synthesizer fallback for guaranteed 100% reliability
+  // Client-side brief synthesizer fallback
   const synthesizeBriefFallback = (prompt: string) => {
     const lower = prompt.toLowerCase();
-    
+
     // Content Type
-    let generatedContentType = 'AI Commercial Video';
-    if (lower.includes('photo') || lower.includes('product') || lower.includes('packshot') || lower.includes('bottle') || lower.includes('image')) {
-      generatedContentType = 'Photorealistic Product Imagery';
-    } else if (lower.includes('reel') || lower.includes('tiktok') || lower.includes('short') || lower.includes('social') || lower.includes('story')) {
-      generatedContentType = 'Social Media Motion';
-    } else if (lower.includes('anime') || lower.includes('mascot') || lower.includes('cartoon') || lower.includes('character') || lower.includes('clay')) {
-      generatedContentType = 'Stylized Character Animation';
+    let generatedContentType = 'Instagram Reels (9:16)';
+    if (lower.includes('carousel') || lower.includes('flatlay') || lower.includes('photo') || lower.includes('packshot') || lower.includes('image') || lower.includes('4:5')) {
+      generatedContentType = 'Instagram Carousel (4:5)';
+    } else if (lower.includes('story') || lower.includes('stories') || lower.includes('poll') || lower.includes('takeover')) {
+      generatedContentType = 'Instagram Stories (9:16)';
+    } else if (lower.includes('ugc') || lower.includes('grwm') || lower.includes('unbox') || lower.includes('demo') || lower.includes('review')) {
+      generatedContentType = 'UGC Product Demo';
     } else if (lower.includes('voice') || lower.includes('audio') || lower.includes('sound') || lower.includes('podcast')) {
-      generatedContentType = 'Audio & Sonic Branding';
+      generatedContentType = 'Audio & Voiceover Reel';
     }
 
     // Style
-    let generatedStyle = 'Cinematic Hyperrealism';
-    if (lower.includes('minimal') || lower.includes('clean') || lower.includes('macro') || lower.includes('skin') || lower.includes('cosmetic')) {
-      generatedStyle = 'Minimalist Scandinavian & Macro';
-    } else if (lower.includes('cyber') || lower.includes('neon') || lower.includes('drift') || lower.includes('futur') || lower.includes('street')) {
-      generatedStyle = 'Cyberpunk & Futuristic Streetwear';
-    } else if (lower.includes('fashion') || lower.includes('vogue') || lower.includes('model') || lower.includes('luxury') || lower.includes('couture')) {
+    let generatedStyle = 'Clean Editorial & High-Contrast';
+    if (lower.includes('minimal') || lower.includes('clean') || lower.includes('daylight') || lower.includes('skin') || lower.includes('serum')) {
+      generatedStyle = 'Minimalist Daylight Aesthetic';
+    } else if (lower.includes('street') || lower.includes('neon') || lower.includes('drift') || lower.includes('night') || lower.includes('marathon')) {
+      generatedStyle = 'Energetic Lifestyle & Streetwear';
+    } else if (lower.includes('fashion') || lower.includes('couture') || lower.includes('luxury') || lower.includes('editorial')) {
       generatedStyle = 'High-Fashion Editorial';
-    } else if (lower.includes('clay') || lower.includes('cute') || lower.includes('3d') || lower.includes('toy') || lower.includes('stop')) {
-      generatedStyle = 'Playful 3D Stop-Motion';
+    } else if (lower.includes('warm') || lower.includes('kitchen') || lower.includes('recipe') || lower.includes('organic')) {
+      generatedStyle = 'Warm Natural Lifestyle';
     }
 
     // Aspect Ratio
-    let generatedRatio: '16:9' | '9:16' | '1:1' | '4:5' = '16:9';
-    if (lower.includes('tiktok') || lower.includes('reel') || lower.includes('vertical') || lower.includes('9:16') || lower.includes('short')) {
-      generatedRatio = '9:16';
-    } else if (lower.includes('1:1') || lower.includes('square') || lower.includes('feed') || lower.includes('packshot')) {
-      generatedRatio = '1:1';
-    } else if (lower.includes('4:5') || lower.includes('editorial') || lower.includes('portrait')) {
+    let generatedRatio: '16:9' | '9:16' | '1:1' | '4:5' = '9:16';
+    if (lower.includes('4:5') || lower.includes('carousel') || lower.includes('lookbook') || lower.includes('portrait')) {
       generatedRatio = '4:5';
+    } else if (lower.includes('1:1') || lower.includes('square')) {
+      generatedRatio = '1:1';
+    } else if (lower.includes('16:9') || lower.includes('landscape') || lower.includes('youtube')) {
+      generatedRatio = '16:9';
     }
 
-    // Tools strictly from Veo, Kling, Sora, Flux.1, ElevenLabs, Pika
-    let generatedTools = ['Veo', 'Kling'];
-    if (generatedContentType === 'Photorealistic Product Imagery') {
-      generatedTools = ['Flux.1', 'Veo', 'Kling'];
-    } else if (generatedContentType === 'Social Media Motion') {
-      generatedTools = ['Sora', 'Kling', 'Pika'];
-    } else if (generatedContentType === 'Stylized Character Animation') {
-      generatedTools = ['Pika', 'Flux.1', 'ElevenLabs'];
-    } else if (generatedContentType === 'Audio & Sonic Branding') {
-      generatedTools = ['ElevenLabs', 'Veo'];
+    let generatedTools = ['Instagram Reels', 'Instagram Stories'];
+    if (generatedContentType === 'Instagram Carousel (4:5)') {
+      generatedTools = ['Instagram Carousel', 'Lightroom', 'Instagram Reels'];
+    } else if (generatedContentType === 'Instagram Stories (9:16)') {
+      generatedTools = ['Instagram Stories', 'Instagram Reels', 'CapCut Pro'];
+    } else if (generatedContentType === 'UGC Product Demo') {
+      generatedTools = ['UGC Video', 'Instagram Reels', 'Instagram Stories'];
+    } else if (generatedContentType === 'Audio & Voiceover Reel') {
+      generatedTools = ['Audio & Voiceover', 'Instagram Reels', 'Instagram Stories'];
     } else {
-      generatedTools = ['Veo', 'Kling', 'ElevenLabs'];
+      generatedTools = ['Instagram Reels', 'Premiere Pro', 'Instagram Stories'];
     }
 
     // Title
     const clean = prompt.replace(/[^\w\s]/gi, '').trim();
     const words = clean.split(' ').filter(w => w.length > 2);
-    const topic = words.slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Brand Creative';
-    const generatedTitle = `${topic} — High-Impact Gen-AI Campaign`;
+    const topic = words.slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Instagram Brand';
+    const generatedTitle = `${topic} — Instagram Creator Campaign`;
 
     const generatedBudget = lower.includes('cheap') || lower.includes('quick') ? '₹1,50,000 - ₹2,80,000' : '₹3,50,000 - ₹7,00,000';
     const generatedDeadline = lower.includes('rush') || lower.includes('urgent') || lower.includes('48h') ? '48 Hours Express' : '3-5 Days';
 
-    const generatedDesc = `Dynamic ${generatedStyle.toLowerCase()} production campaign based on creative prompt: "${prompt}". Calibrated with deterministic style seeds, 60 FPS motion interpolation, and photorealistic lighting passes. All assets certified for commercial enterprise buyout.`;
+    const generatedDesc = `Instagram creator partnership (${generatedStyle.toLowerCase()}) based on brief: "${prompt}". Structured for ${generatedRatio} delivery with an engaging 3-second hook, organic storytelling, and clear Paid Partnership & whitelisting rights.`;
 
-    const generatedDeliverables = [
-      generatedRatio === '16:9' ? 'Master 4K Video (16:9 Landscape)' : 'Master Vertical Video (9:16 60fps)',
-      '5 High-Fidelity Keyframe Stills (8K Resolution)',
-      'Deterministic Seed Lock & Node Manifest File',
-      'Certified Commercial Buyout Documentation'
-    ];
+    const generatedDeliverables = generatedRatio === '4:5'
+      ? [
+          '1x 5-Slide Editorial Instagram Carousel (4:5)',
+          '3x Supporting Story Frames with Link Sticker',
+          'High-Res Edited Stills for Brand Social & Ads',
+          'Signed Usage & Whitelisting Rights Agreement'
+        ]
+      : [
+          `1x Main Instagram Reel (${generatedRatio} 1080x1920)`,
+          '3x Instagram Story Frames with Link & Brand Tag',
+          'Clean Raw + Captioned Cuts for Paid Partnership Ads',
+          'Signed Usage & Whitelisting Rights Agreement'
+        ];
 
     return {
       title: generatedTitle,
@@ -179,14 +185,14 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
     }
     
     setIsGenerating(true);
-    setLoadingStep('Transmitting prompt to Neural Brief Engine...');
+    setLoadingStep('Formatting Instagram campaign deliverables...');
 
     const applyBriefData = (brief: any, provider: string) => {
       if (!brief) return;
-      setTitle(brief.title || 'High-Impact Gen-AI Campaign');
-      setContentType(brief.contentType || 'AI Commercial Video');
-      setStyle(brief.style || 'Cinematic Hyperrealism');
-      setAspectRatio(brief.aspectRatio || '16:9');
+      setTitle(brief.title || 'Instagram Creator Campaign');
+      setContentType(brief.contentType || 'Instagram Reels (9:16)');
+      setStyle(brief.style || 'Clean Editorial & High-Contrast');
+      setAspectRatio(brief.aspectRatio || '9:16');
       setCommercialUse(brief.commercialUse || 'Full Buyout');
       setBudget(brief.budget || '₹3,50,000 - ₹7,00,000');
       setDeadline(brief.deadline || '3-5 Days');
@@ -203,11 +209,11 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
 
     try {
       const t1 = setTimeout(() => {
-        setLoadingStep('Structuring Gen-AI model pipeline...');
+        setLoadingStep('Structuring Instagram deliverables & formats...');
       }, 350);
 
       const t2 = setTimeout(() => {
-        setLoadingStep('Setting commercial specifications & seeds...');
+        setLoadingStep('Setting usage & whitelisting terms...');
       }, 750);
 
       // Give API request a 2.5s timeout race
@@ -233,25 +239,19 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
       if (res && res.ok) {
         const data = await res.json();
         if (data && data.brief) {
-          const providerLabel = data.provider === 'groq' 
-            ? 'Groq Cloud (Llama 3.3 70B)' 
-            : data.provider === 'gemini' 
-            ? 'Google Gemini 1.5 Flash' 
-            : 'GenCraft Neural Engine';
-          applyBriefData(data.brief, providerLabel);
+          applyBriefData(data.brief, 'Instagram Brief Formatter');
           return;
         }
       }
 
       // Seamless Instant Fallback
-      await new Promise(r => setTimeout(r, 400));
+      await new Promise(r => setTimeout(r, 300));
       const fallbackBrief = synthesizeBriefFallback(promptToUse);
-      applyBriefData(fallbackBrief, 'GenCraft Neural Synthesis Engine');
+      applyBriefData(fallbackBrief, 'Instagram Brief Formatter');
 
     } catch (err) {
-      console.warn('Live API request failed, applying neural fallback:', err);
       const fallbackBrief = synthesizeBriefFallback(promptToUse);
-      applyBriefData(fallbackBrief, 'GenCraft Neural Synthesis Engine');
+      applyBriefData(fallbackBrief, 'Instagram Brief Formatter');
     } finally {
       setIsGenerating(false);
     }
@@ -334,11 +334,11 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
           <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
           <span>Interactive Campaign Brief Builder</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
-          Create an AI Production Brief
+        <h1 className="text-2xl sm:text-4xl font-semibold text-zinc-950 dark:text-white tracking-tight">
+          Create an Instagram Campaign Brief
         </h1>
-        <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-          Commission specialized Generative AI creators. Outline your vision manually or let our AI Co-Pilot structure models, aspect ratios, seeds, and deliverables.
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
+          Collaborate with verified Instagram creators. Outline your brief manually or structure Reels, Carousel, Story deliverables, and usage rights automatically.
         </p>
 
         {preselectedCreator && (
@@ -378,27 +378,16 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <span>AI Assist: Rapid Brief Co-Pilot</span>
+                    <span>Quick Brief Formatter</span>
                     <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                      {groqKey ? 'Groq Llama-3' : geminiKey ? 'Gemini 1.5' : 'Neural Core'}
+                      Instagram Specs
                     </span>
                   </h2>
                   <p className="text-xs text-zinc-400">
-                    Input your rough idea and generate structured technical parameters in seconds.
+                    Input your campaign idea and auto-structure Instagram deliverables in seconds.
                   </p>
                 </div>
               </div>
-
-              {onOpenApiConfig && (
-                <button
-                  type="button"
-                  onClick={onOpenApiConfig}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-xs text-zinc-300 border border-zinc-700 transition-colors"
-                >
-                  <Key className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>API Settings</span>
-                </button>
-              )}
             </div>
 
             {/* Textarea */}
@@ -409,7 +398,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
               <textarea
                 value={roughIdea}
                 onChange={(e) => setRoughIdea(e.target.value)}
-                placeholder="e.g. High-speed cinematic automotive film of an electric supercar gliding through Bengaluru at night..."
+                placeholder="e.g. Skincare brand launching a hydrating serum with 2 vertical Instagram Reels, 4 story frames with link sticker, and 30-day whitelisting..."
                 rows={3}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700 transition-all resize-none"
               />
@@ -491,13 +480,13 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
             className="bg-zinc-900/60 rounded-2xl border border-zinc-800 section-glow p-6 sm:p-7 space-y-5"
           >
             
-            <div className="border-b border-zinc-800 pb-3 flex items-center justify-between">
-              <div>
+            <div className="border-b border-zinc-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-white">Campaign Specifications</h2>
-                <p className="text-xs text-zinc-400">Parameters delivered directly to creator generative pipelines.</p>
+                <p className="text-xs text-zinc-400">Deliverables and usage rights shared directly with matched Instagram creators.</p>
               </div>
-              <span className="text-[10px] font-mono text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded border border-zinc-700">
-                PRODUCTION READY
+              <span className="text-[10px] font-mono text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded border border-zinc-700 whitespace-nowrap shrink-0">
+                CAMPAIGN READY
               </span>
             </div>
 
@@ -510,7 +499,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Next-Gen Electric Supercar 30s Reveal Spot"
+                placeholder="e.g. Summer Skincare Launch — 9:16 Reels + Story Series"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700"
                 required
               />
@@ -529,56 +518,56 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                   onChange={(e) => setContentType(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-800 text-xs font-medium text-zinc-200 bg-zinc-950 focus:outline-none focus:border-zinc-600"
                 >
-                  <option value="AI Commercial Video">AI Commercial Video (High Pacing / VFX)</option>
-                  <option value="Photorealistic Product Imagery">Photorealistic Product Imagery (8K Packshot)</option>
-                  <option value="Social Media Motion">Social Media Motion (Reels / TikTok)</option>
-                  <option value="Stylized Character Animation">Stylized Character Animation (3D / Anime)</option>
-                  <option value="Audio & Sonic Branding">Audio & Sonic Branding (Voice / Foley)</option>
+                  <option value="Instagram Reels (9:16)">Instagram Reels (9:16 Vertical Video)</option>
+                  <option value="Instagram Carousel (4:5)">Instagram Carousel (4:5 Editorial Slides)</option>
+                  <option value="Instagram Stories (9:16)">Instagram Stories (9:16 Link &amp; Poll Series)</option>
+                  <option value="UGC Product Demo">UGC Product Demo (Creator Talking-Head)</option>
+                  <option value="Audio & Voiceover Reel">Audio &amp; Voiceover Reel (Regional / ASMR)</option>
                 </select>
               </div>
 
               {/* Style */}
               <div>
                 <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Visual Style & Aesthetics
+                  Visual Style &amp; Aesthetics
                 </label>
                 <select
                   value={style}
                   onChange={(e) => setStyle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-800 text-xs font-medium text-zinc-200 bg-zinc-950 focus:outline-none focus:border-zinc-600"
                 >
-                  <option value="Cinematic Hyperrealism">Cinematic Hyperrealism (Arri Alexa Look)</option>
-                  <option value="Minimalist Scandinavian & Macro">Minimalist Scandinavian & Macro Studio</option>
-                  <option value="Cyberpunk & Futuristic Streetwear">Cyberpunk & Futuristic Streetwear</option>
-                  <option value="High-Fashion Editorial">High-Fashion Editorial (Studio Lighting)</option>
-                  <option value="Playful 3D Stop-Motion">Playful 3D Stop-Motion</option>
+                  <option value="Clean Editorial & High-Contrast">Clean Editorial &amp; High-Contrast</option>
+                  <option value="Minimalist Daylight Aesthetic">Minimalist Daylight Aesthetic</option>
+                  <option value="Energetic Lifestyle & Streetwear">Energetic Lifestyle &amp; Streetwear</option>
+                  <option value="High-Fashion Editorial">High-Fashion Editorial</option>
+                  <option value="Warm Natural Lifestyle">Warm Natural Lifestyle</option>
                 </select>
               </div>
 
             </div>
 
             {/* Aspect Ratio & Commercial Use Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               
               {/* Format / Aspect Ratio */}
               <div>
                 <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
                   Format / Aspect Ratio
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {(['16:9', '9:16', '1:1', '4:5'] as const).map((ratio) => (
                     <button
                       key={ratio}
                       type="button"
                       onClick={() => setAspectRatio(ratio)}
-                      className={`py-2 px-2 rounded-xl text-xs font-medium border transition-colors text-center flex flex-col items-center justify-center gap-0.5 ${
+                      className={`py-2.5 sm:py-2 px-2 min-h-[52px] rounded-xl text-xs font-medium border transition-colors text-center flex flex-col items-center justify-center gap-0.5 ${
                         aspectRatio === ratio
-                          ? 'border-zinc-500 bg-zinc-800 text-white font-semibold'
+                          ? 'border-zinc-900 ring-1 ring-zinc-900 bg-zinc-100 text-zinc-950 font-semibold dark:ring-0 dark:border-zinc-500 dark:bg-zinc-800 dark:text-white'
                           : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
                       }`}
                     >
                       <span>{ratio}</span>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-[10px] text-zinc-500 whitespace-nowrap">
                         {ratio === '16:9' ? 'Landscape' : ratio === '9:16' ? 'Vertical' : ratio === '1:1' ? 'Square' : 'Portrait'}
                       </span>
                     </button>
@@ -591,22 +580,22 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                 <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
                   Commercial Buyout Rights
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(['Full Buyout', 'Licensed'] as const).map((use) => (
                     <button
                       key={use}
                       type="button"
                       onClick={() => setCommercialUse(use)}
-                      className={`p-2.5 rounded-xl text-left border transition-colors ${
+                      className={`p-3 sm:p-2.5 min-h-[52px] rounded-xl text-left border transition-colors ${
                         commercialUse === use
-                          ? 'border-zinc-500 bg-zinc-800 text-white'
+                          ? 'border-zinc-900 ring-1 ring-zinc-900 bg-zinc-100 text-zinc-950 dark:ring-0 dark:border-zinc-500 dark:bg-zinc-800 dark:text-white'
                           : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-xs">{use}</span>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-semibold text-xs whitespace-nowrap">{use}</span>
                         {use === 'Full Buyout' && (
-                          <span className="text-[9px] bg-zinc-700 text-zinc-200 px-1.5 py-0.2 rounded font-mono">
+                          <span className="text-[9px] bg-zinc-700 text-zinc-200 px-1.5 py-0.2 rounded font-mono shrink-0">
                             Enterprise
                           </span>
                         )}
@@ -656,19 +645,21 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
               </div>
             </div>
 
-            {/* Required Tools / Checkpoint Stack */}
+            {/* Required Formats & Production Stack */}
             <div>
               <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                Preferred AI Tools & Models
+                Preferred Instagram Formats &amp; Creator Stack
               </label>
               <div className="flex flex-wrap gap-2">
                 {[
-                  'Veo',
-                  'Kling',
-                  'Sora',
-                  'Flux.1',
-                  'ElevenLabs',
-                  'Pika'
+                  'Instagram Reels',
+                  'Instagram Stories',
+                  'Instagram Carousel',
+                  'UGC Video',
+                  'Premiere Pro',
+                  'Lightroom',
+                  'CapCut Pro',
+                  'Audio & Voiceover'
                 ].map((t) => {
                   const selected = requiredTools.includes(t);
                   return (
@@ -678,7 +669,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                       onClick={() => toggleTool(t)}
                       className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                         selected
-                          ? 'border-zinc-600 bg-zinc-800 text-white'
+                          ? 'border-zinc-900 ring-1 ring-zinc-900 bg-zinc-100 text-zinc-950 font-semibold dark:ring-0 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white'
                           : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
                       }`}
                     >
@@ -721,7 +712,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="pt-3 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="pt-3 border-t border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -730,16 +721,16 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                   setRoughIdea('');
                   setHasGenerated(false);
                 }}
-                className="text-xs text-zinc-400 hover:text-white transition-colors"
+                className="min-h-[40px] sm:min-h-0 px-2 py-1.5 text-xs text-zinc-400 hover:text-white transition-colors text-center sm:text-left"
               >
                 Reset Fields
               </button>
 
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => alert('Draft saved to your Kaveri Studios account.')}
-                  className="px-4 py-2.5 rounded-lg border border-zinc-750 text-zinc-300 text-xs hover:bg-zinc-800 hover:text-white transition-colors"
+                  className="min-h-[42px] sm:min-h-0 px-4 py-2.5 rounded-lg border border-zinc-750 text-zinc-300 text-xs hover:bg-zinc-800 hover:text-white transition-colors"
                 >
                   Save Draft
                 </button>
@@ -747,7 +738,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="min-h-[42px] sm:min-h-0 px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>
@@ -795,7 +786,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
               </div>
 
               <h4 className="font-semibold text-white text-sm leading-snug">
-                {title || 'Untitled AI Campaign Brief'}
+                {title || 'Untitled Instagram Campaign Brief'}
               </h4>
 
               <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -811,7 +802,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
               </div>
 
               <p className="text-xs text-zinc-400 mt-3 line-clamp-3 leading-relaxed">
-                {description || 'Provide campaign instructions above or use the AI Assist feature to preview live summary.'}
+                {description || 'Provide campaign instructions above or use the Quick Brief Formatter to preview live summary.'}
               </p>
             </div>
 
@@ -851,7 +842,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
             </div>
 
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Based on required models ({requiredTools.slice(0, 3).join(', ')}), creators like Karthik Subramanian and Ananya Nair have audited pipelines ready to quote.
+              Based on selected formats ({requiredTools.slice(0, 3).join(', ')}), creators like Karthik Subramanian and Ananya Nair are ready to collaborate.
             </p>
 
             <button
@@ -908,7 +899,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
                 }}
                 className="w-full py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors"
               >
-                Browse Matching AI Creators
+                Browse Matching Creators
               </button>
 
               <button

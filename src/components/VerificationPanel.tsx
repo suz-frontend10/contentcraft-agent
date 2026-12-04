@@ -15,35 +15,35 @@ export const VerificationPanel: React.FC<VerificationPanelProps> = ({ creator, c
     {
       label: 'Platform Verified',
       status: creator.isVerified || v.platformVerified !== false,
-      desc: 'Account identity & production standards certified by GenCraft Audit team.',
+      desc: 'Instagram creator identity & partnership standards verified by GenCraft.',
       icon: ShieldCheck,
       color: 'text-emerald-400',
     },
     {
-      label: 'Portfolio Evidence Verified',
+      label: 'Portfolio Collaborations Verified',
       status: v.portfolioEvidenceVerified !== false,
-      desc: 'Submitted portfolio items include verified seed parameters & generation passes.',
+      desc: 'Published Reels, Carousels, and brand deliverables verified for authenticity.',
       icon: FileCheck,
       color: 'text-blue-400',
     },
     {
-      label: 'Tool & Model Stack Evidence',
+      label: 'Instagram Formats & Stack',
       status: v.toolEvidenceVerified !== false,
-      desc: `Audited generation pipelines using commercial checkpoints (${creator.tools.slice(0, 3).join(', ')}).`,
+      desc: `Verified delivery experience across ${creator.tools.slice(0, 3).join(', ')}.`,
       icon: Cpu,
       color: 'text-purple-400',
     },
     {
-      label: 'Workflow Evidence Provided',
+      label: 'Production Process Clear',
       status: v.workflowEvidenceVerified !== false,
-      desc: '3-stage generation workflow manifests provided for client reproducibility.',
+      desc: 'Clear shoot, edit, and revision milestones documented for brand review.',
       icon: Layers,
       color: 'text-amber-400',
     },
     {
-      label: 'Commercial Rights Declared',
+      label: 'Usage & Whitelisting Terms',
       status: v.commercialUseDeclared !== false || vDetails.commercialRightsGuaranteed,
-      desc: 'Perpetual worldwide commercial buyout rights guaranteed with zero copyright collision.',
+      desc: 'Clear Paid Partnership, territory, and usage duration terms declared.',
       icon: Lock,
       color: 'text-emerald-400',
     },
@@ -52,19 +52,19 @@ export const VerificationPanel: React.FC<VerificationPanelProps> = ({ creator, c
   return (
     <div className={`bg-zinc-900/60 rounded-2xl border border-zinc-800 p-5 space-y-4 ${className}`}>
       
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-emerald-400 shrink-0">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xs font-semibold text-white">Trust & Verification Signals</h3>
-            <p className="text-[10px] text-zinc-400">Audited pipeline evidence for enterprise legal safety.</p>
+            <p className="text-[10px] text-zinc-400">Verified creator track record and usage rights clarity.</p>
           </div>
         </div>
 
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          SAFETY SCORE: {vDetails.safetyScore || 99.8}%
+        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap shrink-0">
+          TRUST SCORE: {vDetails.safetyScore || 99.8}%
         </span>
       </div>
 
@@ -103,7 +103,7 @@ export const VerificationPanel: React.FC<VerificationPanelProps> = ({ creator, c
 
       <div className="pt-2 text-[10px] text-zinc-400 bg-zinc-950 p-2.5 rounded-xl border border-zinc-850 flex items-center justify-between">
         <span className="font-mono text-zinc-400">
-          AUDIT STAMP: {vDetails.certifiedPipeline || 'V24 Neural Production Tier-1'}
+          TIER: {vDetails.certifiedPipeline || 'Verified Instagram Creator Tier-1'}
         </span>
         <span className="text-emerald-400 font-medium">✓ IP Clearance Audit Passed</span>
       </div>

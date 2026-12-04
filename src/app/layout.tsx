@@ -1,23 +1,22 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { CameraCursor } from '../components/CameraCursor';
 
 export const metadata: Metadata = {
-  title: 'GenCraft — AI Creator Marketplace & Studio',
-  description: 'Connect with specialized Generative AI creators. High-fidelity cinematic commercials, photorealistic product assets, character animation, and verified AI pipelines.',
+  title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
+  description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
   icons: {
     icon: '/favicon.ico',
   },
   openGraph: {
-    title: 'GenCraft — AI Creator Marketplace & Studio',
-    description: 'Connect with specialized Generative AI creators. High-fidelity cinematic commercials, photorealistic product assets, character animation, and verified AI pipelines.',
+    title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
+    description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
     siteName: 'GenCraft',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GenCraft — AI Creator Marketplace & Studio',
-    description: 'Connect with specialized Generative AI creators. High-fidelity cinematic commercials, photorealistic product assets, character animation, and verified AI pipelines.',
+    title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
+    description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
   },
 };
 
@@ -27,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className="light">
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -35,12 +34,12 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('gencraft_theme') || localStorage.getItem('createai_theme');
-                  if (saved === 'light') {
-                    document.documentElement.classList.add('light');
-                    document.documentElement.classList.remove('dark');
-                  } else {
+                  if (saved === 'dark') {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');
+                  } else {
+                    document.documentElement.classList.add('light');
+                    document.documentElement.classList.remove('dark');
                   }
                 } catch (e) {}
               })();
@@ -48,8 +47,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased min-h-screen bg-zinc-950 text-zinc-100 selection:bg-white selection:text-zinc-950">
-        <CameraCursor />
+      <body className="antialiased min-h-screen bg-[#FAFAFA] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 selection:bg-rose-600 selection:text-white">
         {children}
       </body>
     </html>

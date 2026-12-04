@@ -2,28 +2,15 @@
 
 import React, { useState } from 'react';
 import { UserRole } from '../types';
+import { ImageStreamHero } from '@/components/ui/image-stream-hero';
+import { INSTAGRAM_CREATOR_STREAM_IMAGES } from '@/components/ui/image-stream-hero-demo';
 import {
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
-  Search,
-  CheckCircle2,
-  Layers,
-  FileText,
-  Sliders,
-  Award,
-  Video,
-  Clock,
-  Zap,
-  ChevronRight,
   Sun,
   Moon,
   Users,
   Briefcase,
-  Lock,
-  Compass,
-  FileCheck2,
-  Cpu
+  Instagram
 } from 'lucide-react';
 
 interface LandingPageProps {
@@ -42,58 +29,54 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [activeTab, setActiveTab] = useState<'brands' | 'creators'>('brands');
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors selection:bg-emerald-500 selection:text-white">
-      
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors selection:bg-rose-600 selection:text-white">
       {/* 1. PUBLIC NAVBAR */}
-      <header className="sticky top-0 z-40 w-full bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/10 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/10 transition-colors">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           {/* Logo */}
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={onExplore}>
-            <div className="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-white flex items-center justify-center text-white dark:text-zinc-950 font-black text-sm tracking-tighter">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 cursor-pointer min-w-0 shrink-0" onClick={onExplore}>
+            <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center text-white dark:text-zinc-950 font-black text-xs min-[360px]:text-sm tracking-tighter shrink-0">
               GC
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-bold text-lg tracking-tight text-zinc-950 dark:text-white">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className="font-bold text-sm min-[360px]:text-base sm:text-lg tracking-tight text-zinc-950 dark:text-white whitespace-nowrap">
                 GenCraft
               </span>
-              <span className="text-[10px] font-semibold tracking-wide px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700">
-                PRO
+              <span className="hidden sm:inline-flex text-[10px] font-medium tracking-wide px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 whitespace-nowrap">
+                Instagram Studio
               </span>
             </div>
           </div>
 
           {/* Nav Links */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-            <a href="#features" className="hover:text-zinc-950 dark:hover:text-white transition-colors">Features</a>
+          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-600 dark:text-zinc-300">
             <a href="#how-it-works" className="hover:text-zinc-950 dark:hover:text-white transition-colors">How It Works</a>
-            <a href="#capabilities" className="hover:text-zinc-950 dark:hover:text-white transition-colors">AI Capabilities</a>
             <button onClick={onExplore} className="hover:text-zinc-950 dark:hover:text-white transition-colors">
-              Directory
+              Creator Directory
             </button>
           </nav>
 
           {/* Right Action Group */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-3 shrink-0">
             <button
               onClick={onToggleTheme}
-              className="p-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 transition-colors"
+              className="w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 transition-colors shrink-0"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label="Toggle Theme"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-zinc-600" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-600" />}
             </button>
 
             <button
               onClick={() => onOpenAuth('login')}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors"
+              className="px-2 min-[360px]:px-2.5 sm:px-3.5 min-h-[40px] sm:min-h-0 py-1.5 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               Log in
             </button>
 
             <button
               onClick={() => onOpenAuth('signup')}
-              className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 transition-colors shadow-sm"
+              className="px-2.5 min-[360px]:px-3 sm:px-4 min-h-[40px] sm:min-h-0 py-2 rounded-xl text-[11px] min-[360px]:text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 transition-colors shadow-sm whitespace-nowrap"
             >
               Create Account
             </button>
@@ -101,215 +84,79 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      {/* 2. HERO SECTION */}
-      <section className="relative pt-20 pb-24 overflow-hidden border-b border-zinc-200 dark:border-white/5">
-        
-        {/* Subtle Ambient Gradients */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-emerald-500/10 via-cyan-500/10 to-indigo-500/10 blur-3xl pointer-events-none rounded-full" />
-        
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
-          
-          {/* Vetted Tag */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium animate-fade-in shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Enterprise Generative AI Creator Marketplace</span>
-            <span className="text-zinc-400 dark:text-zinc-600">•</span>
-            <span className="text-zinc-800 dark:text-zinc-200 font-mono text-[11px]">Audited Workflows</span>
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-zinc-950 dark:text-white leading-[1.12]">
-            The Right Creator. <br />
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-600 dark:from-emerald-400 dark:via-teal-300 dark:to-indigo-400 bg-clip-text text-transparent">
-              The Right Campaign. Real Results.
-            </span>
-          </h1>
-
-          {/* Supporting Text */}
-          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-            Discover AI creators, match campaigns to the right talent, and manage every engagement from proposal to final delivery.
-          </p>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={onExplore}
-              className="px-6 py-3 rounded-2xl bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-bold text-sm flex items-center gap-2 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-            >
-              <span>Explore GenCraft</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => onOpenAuth('signup', 'creator')}
-              className="px-5 py-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-200 font-semibold text-sm border border-zinc-300 dark:border-zinc-800 transition-colors flex items-center gap-2"
-            >
-              <Users className="w-4 h-4 text-emerald-500" />
-              <span>I&apos;m a Creator</span>
-            </button>
-
-            <button
-              onClick={() => onOpenAuth('signup', 'brand')}
-              className="px-5 py-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-200 font-semibold text-sm border border-zinc-300 dark:border-zinc-800 transition-colors flex items-center gap-2"
-            >
-              <Briefcase className="w-4 h-4 text-indigo-500" />
-              <span>I&apos;m a Brand</span>
-            </button>
-          </div>
-
-          {/* Trust Highlights */}
-          <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-500 dark:text-zinc-400">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Audited Model Seeds</span>
+      {/* 2. EDITORIAL HERO SECTION WITH 3D CREATOR IMAGE STREAM */}
+      <ImageStreamHero
+        images={INSTAGRAM_CREATOR_STREAM_IMAGES}
+        cards={9}
+        speed={20}
+        axis={54}
+        className="border-b border-zinc-200 dark:border-white/5 bg-white dark:bg-[#09090B]"
+      >
+        <div className="relative z-10 py-20 sm:py-24 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.82)_46%,rgba(255,255,255,0.12)_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(9,9,11,0.92)_0%,rgba(9,9,11,0.78)_46%,rgba(9,9,11,0.18)_100%)]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium shadow-sm backdrop-blur-sm">
+              <Instagram className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+              <span>Instagram Brand &amp; Creator Collaboration Platform</span>
+              <span className="text-zinc-300 dark:text-zinc-600">•</span>
+              <span className="text-zinc-900 dark:text-zinc-200 font-medium text-[11px]">Verified Creators</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>Worldwide Buyout Rights</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-emerald-500" />
-              <span>Milestone Escrow Protection</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <FileCheck2 className="w-4 h-4 text-emerald-500" />
-              <span>Automated 4K Delivery Checks</span>
+
+            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-zinc-950 dark:text-white leading-[1.08]">
+              The Right Creator. <br />
+              <span className="bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 dark:from-rose-400 dark:via-pink-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                The Right Instagram Campaign.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-zinc-700 dark:text-zinc-300 max-w-2xl mx-auto leading-relaxed">
+              Partner with vetted Instagram creators for Reels, Carousels, Stories, and UGC—backed by smart matching, usage &amp; whitelisting checks, and structured deliverable reviews.
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={onExplore}
+                className="px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-sm flex items-center gap-2 transition-all shadow-sm hover:shadow"
+              >
+                <span>Browse Creators</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => onOpenAuth('signup', 'creator')}
+                className="px-5 py-3 rounded-xl bg-white/95 hover:bg-white dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-200 font-semibold text-sm border border-zinc-200 dark:border-zinc-800 transition-colors flex items-center gap-2 shadow-sm backdrop-blur-sm"
+              >
+                <Users className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <span>I&apos;m an Instagram Creator</span>
+              </button>
+
+              <button
+                onClick={() => onOpenAuth('signup', 'brand')}
+                className="px-5 py-3 rounded-xl bg-white/95 hover:bg-white dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-200 font-semibold text-sm border border-zinc-200 dark:border-zinc-800 transition-colors flex items-center gap-2 shadow-sm backdrop-blur-sm"
+              >
+                <Briefcase className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <span>I&apos;m a Brand</span>
+              </button>
             </div>
           </div>
-
         </div>
-      </section>
+      </ImageStreamHero>
 
-      {/* 3. PRODUCT CAPABILITIES & FEATURE SECTIONS */}
-      <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <span className="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Core Architecture
-          </span>
-          <h2 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
-            End-to-End Generative AI Production Engine
-          </h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Built specifically for commercial brand campaigns requiring deterministic generation seeds, legal safety, and production-grade delivery.
-          </p>
-        </div>
-
-        {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          {/* Feature 1: Intelligent Creator Discovery */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Compass className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Intelligent Creator Discovery
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Find specialized AI filmmakers, 3D animators, and prompt artists. Filter by proprietary models including Veo, Kling, Sora, Flux.1, and ElevenLabs.
-            </p>
-          </div>
-
-          {/* Feature 2: Explainable Creator Matching */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <Cpu className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Explainable Creator-to-Brief Matching
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              6-factor empirical ranking engine evaluates model stack, stylistic fidelity, turnaround speed, and commercial budget alignment with grounded explanations.
-            </p>
-          </div>
-
-          {/* Feature 3: AI-Powered Campaign Briefs */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              AI-Powered Campaign Briefs
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Integrated Groq Llama-3 and Google Gemini co-pilot transforms raw creative ideas into camera trajectories, aspect ratios, and seed lock specs.
-            </p>
-          </div>
-
-          {/* Feature 4: Creator Portfolios & Capability Profiles */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-              <Video className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Audited Capability Profiles
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Inspect verified multi-stage generation manifests: concept generation in Flux.1, motion synthesis in Kling, and audio foley in ElevenLabs.
-            </p>
-          </div>
-
-          {/* Feature 5: Commission & Engagement Management */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <Layers className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Commission & Engagement Management
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              19-stage state machine powers formal proposal transmission, creator acceptance/decline decisions, milestone escrow, and immutable audit logs.
-            </p>
-          </div>
-
-          {/* Feature 6: Licensing Compatibility Checks */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Licensing Compatibility Engine
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Automated legal clearance checks verify territory, duration, distribution channels (paid vs organic), category exclusivity, and derivative rights.
-            </p>
-          </div>
-
-          {/* Feature 7: Versioned Deliverables & Inspection */}
-          <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all md:col-span-2 lg:col-span-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <FileCheck2 className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-base text-zinc-950 dark:text-white">
-              Versioned Deliverables, Revisions & Physical Media Validation
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Immutable version history with frame-accurate timestamp critique. Built-in ISO-BMFF container parser verifies resolution, aspect ratio (16:9 vs 9:16), maximum runtime constraints, and prevents corrupted deliveries before escrow release.
-            </p>
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* 4. HOW IT WORKS SECTION (CREATORS & BRANDS) */}
-      <section id="how-it-works" className="py-20 bg-zinc-50/60 dark:bg-zinc-900/30 border-y border-zinc-200 dark:border-white/5">
+      {/* 3. HOW IT WORKS */}
+      <section id="how-it-works" className="py-20 bg-white dark:bg-zinc-900/30 border-b border-zinc-200 dark:border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400">
               Workflow Guide
             </span>
             <h2 className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
               How GenCraft Works
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Frictionless collaboration designed for high-velocity commercial production teams and professional AI creators.
+              Clear collaboration workflows built for Instagram brand partnerships and creator teams.
             </p>
 
-            {/* Role Tab Switcher */}
-            <div className="inline-flex p-1 rounded-xl bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 mt-4">
+            <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 mt-4">
               <button
                 onClick={() => setActiveTab('brands')}
                 className={`px-5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -318,7 +165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                 }`}
               >
-                For Brands & Agencies
+                For Brands &amp; Agencies
               </button>
               <button
                 onClick={() => setActiveTab('creators')}
@@ -328,126 +175,68 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                 }`}
               >
-                For AI Creators
+                For Instagram Creators
               </button>
             </div>
           </div>
 
-          {/* Workflow Steps */}
           {activeTab === 'brands' ? (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  01
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                { num: '01', title: 'Create Campaign Brief', desc: 'Specify Reels, Carousel, or Story deliverables, aspect ratios, budget, and whitelisting rights.' },
+                { num: '02', title: 'Review Matched Creators', desc: 'Inspect ranked Instagram creators with transparent niche, engagement, and licensing compatibility.' },
+                { num: '03', title: 'Send Proposal in Escrow', desc: 'Lock milestones, revision rounds, and usage rights before production begins.' },
+                { num: '04', title: 'Review Drafts & Approve', desc: 'Verify 9:16 / 4:5 specs automatically, leave timestamped feedback, and release final payment.' },
+              ].map((step) => (
+                <div key={step.num} className="p-5 rounded-2xl bg-[#FAFAFA] dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
+                    {step.num}
+                  </div>
+                  <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">{step.title}</h4>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{step.desc}</p>
                 </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Define Campaign Brief</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Use the AI Brief Builder to convert ideas into production specs, target aspect ratios, and commercial licensing terms.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  02
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Explainable Matching</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Review top candidate creators scored across 6 empirical dimensions with transparent match breakdowns.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  03
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Send Proposal in Escrow</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Transmit commission proposals with milestone payments held securely in escrow until approved.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  04
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Inspect & Release</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Inspect deliverables via automated format and duration checks, provide version feedback, and disburse escrow.
-                </p>
-              </div>
-
+              ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  01
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                { num: '01', title: 'Showcase Your Work', desc: 'Highlight your Reels, Carousels, audience insights, rates, and usage terms in one studio profile.' },
+                { num: '02', title: 'Receive Brand Offers', desc: 'Get direct briefs and proposals with clear deliverables, timelines, and usage boundaries.' },
+                { num: '03', title: 'Accept & Lock Scope', desc: 'Review commercial usage and exclusivity upfront and accept proposals in one click.' },
+                { num: '04', title: 'Upload & Get Paid', desc: 'Submit Reels or Carousel drafts, address brand notes cleanly, and unlock milestone payouts.' },
+              ].map((step) => (
+                <div key={step.num} className="p-5 rounded-2xl bg-[#FAFAFA] dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
+                    {step.num}
+                  </div>
+                  <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">{step.title}</h4>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{step.desc}</p>
                 </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Publish Audited Profile</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Showcase generation workflows, prompt strategies, model tools, and transparent commercial buyout pricing.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  02
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Receive Commission Proposals</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Get notified when verified brands commission you with clear budget, milestones, deliverables, and usage rights.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  03
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Review & Accept / Decline</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Decide on proposals with a single click. Confirm licensing rights and lock the agreement into active production.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center justify-center">
-                  04
-                </div>
-                <h4 className="font-semibold text-sm text-zinc-950 dark:text-white">Deliver & Get Paid</h4>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Upload versioned drafts, resolve brand comments, pass automated delivery checks, and receive direct escrow disbursement.
-                </p>
-              </div>
-
+              ))}
             </div>
           )}
-
         </div>
       </section>
 
-      {/* 5. FINAL CALL TO ACTION BANNER */}
+      {/* 5. CTA BANNER */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 sm:p-14 rounded-3xl bg-zinc-950 text-white border border-zinc-800 relative overflow-hidden shadow-2xl">
-          
-          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 relative overflow-hidden shadow-sm">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/5 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-2xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Get Started with GenCraft
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+              Start Collaborating
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-              Ready to launch your next AI-native campaign?
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white leading-tight">
+              Ready to launch your next Instagram creator campaign?
             </h2>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Join enterprise brands and verified generative AI creators delivering award-winning commercial productions.
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Join brands and Instagram content creators managing Reels, Carousels, Stories, and usage rights in one structured studio.
             </p>
 
-            <div className="pt-4 flex flex-wrap items-center gap-3">
+            <div className="pt-3 flex flex-wrap items-center gap-3">
               <button
                 onClick={onExplore}
-                className="px-6 py-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-lg"
+                className="px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-sm"
               >
                 <span>Explore Marketplace</span>
                 <ArrowRight className="w-4 h-4" />
@@ -455,7 +244,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <button
                 onClick={() => onOpenAuth('signup')}
-                className="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs sm:text-sm border border-zinc-700 transition-colors"
+                className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white font-semibold text-xs sm:text-sm border border-zinc-200 dark:border-zinc-700 transition-colors"
               >
                 Create Account
               </button>
@@ -465,19 +254,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 6. FOOTER */}
-      <footer className="py-10 border-t border-zinc-200 dark:border-white/5 text-xs text-zinc-500 dark:text-zinc-400">
+      <footer className="py-10 border-t border-zinc-200 dark:border-white/5 text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-[#09090B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-zinc-900 dark:text-white">GenCraft PRO</span>
+            <span className="font-bold text-zinc-900 dark:text-white">GenCraft</span>
             <span>•</span>
-            <span>Enterprise Generative AI Creator Marketplace</span>
+            <span>Instagram Brand &amp; Creator Collaboration Marketplace</span>
           </div>
           <div>
-            <span>© 2026 GenCraft AI Inc. All rights reserved.</span>
+            <span>© 2026 GenCraft. All rights reserved.</span>
           </div>
         </div>
       </footer>
-
     </div>
   );
 };

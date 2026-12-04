@@ -19,6 +19,11 @@ export const FadeInSection: React.FC<FadeInSectionProps> = ({
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Fallback ensures tall grids (like 20+ creator cards) never remain stuck at opacity-0
+    const fallbackTimer = setTimeout(() => {
+      setIsVisible(true);
+    }, 200);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -27,8 +32,8 @@ export const FadeInSection: React.FC<FadeInSectionProps> = ({
         }
       },
       {
-        threshold: 0.08,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0,
+        rootMargin: '120px 0px',
       }
     );
 
@@ -38,6 +43,7 @@ export const FadeInSection: React.FC<FadeInSectionProps> = ({
     }
 
     return () => {
+      clearTimeout(fallbackTimer);
       if (el) observer.unobserve(el);
     };
   }, []);

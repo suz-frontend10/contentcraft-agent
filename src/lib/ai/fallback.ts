@@ -1,68 +1,75 @@
 export function generateBriefWithFallback(prompt: string) {
   const lower = prompt.toLowerCase();
-  
-  // Determine content type
-  let contentType = 'AI Commercial Video';
-  if (lower.includes('photo') || lower.includes('product') || lower.includes('bottle') || lower.includes('packshot') || lower.includes('image')) {
-    contentType = 'Photorealistic Product Imagery';
-  } else if (lower.includes('reel') || lower.includes('tiktok') || lower.includes('short') || lower.includes('social') || lower.includes('story')) {
-    contentType = 'Social Media Motion';
-  } else if (lower.includes('anime') || lower.includes('mascot') || lower.includes('cartoon') || lower.includes('character') || lower.includes('clay')) {
-    contentType = 'Stylized Character Animation';
-  } else if (lower.includes('voice') || lower.includes('audio') || lower.includes('sound') || lower.includes('music') || lower.includes('podcast')) {
-    contentType = 'Audio & Sonic Branding';
+
+  // Determine Instagram content type
+  let contentType = 'Instagram Reels (9:16)';
+  if (lower.includes('carousel') || lower.includes('flatlay') || lower.includes('photo') || lower.includes('packshot') || lower.includes('image') || lower.includes('4:5')) {
+    contentType = 'Instagram Carousel (4:5)';
+  } else if (lower.includes('story') || lower.includes('stories') || lower.includes('poll') || lower.includes('takeover')) {
+    contentType = 'Instagram Stories (9:16)';
+  } else if (lower.includes('ugc') || lower.includes('review') || lower.includes('grwm') || lower.includes('unbox') || lower.includes('demo')) {
+    contentType = 'UGC Product Demo';
+  } else if (lower.includes('voice') || lower.includes('audio') || lower.includes('sound') || lower.includes('podcast') || lower.includes('asmr')) {
+    contentType = 'Audio & Voiceover Reel';
   }
 
-  // Determine style
-  let style = 'Cinematic Hyperrealism';
-  if (lower.includes('minimal') || lower.includes('clean') || lower.includes('scandi') || lower.includes('macro') || lower.includes('skin')) {
-    style = 'Minimalist Scandinavian & Macro';
-  } else if (lower.includes('cyber') || lower.includes('neon') || lower.includes('futur') || lower.includes('drift') || lower.includes('street')) {
-    style = 'Cyberpunk & Futuristic Streetwear';
-  } else if (lower.includes('fashion') || lower.includes('vogue') || lower.includes('model') || lower.includes('luxury') || lower.includes('couture')) {
+  // Determine editorial aesthetic
+  let style = 'Clean Editorial & High-Contrast';
+  if (lower.includes('minimal') || lower.includes('clean') || lower.includes('daylight') || lower.includes('skin') || lower.includes('serum')) {
+    style = 'Minimalist Daylight Aesthetic';
+  } else if (lower.includes('street') || lower.includes('neon') || lower.includes('cyber') || lower.includes('night') || lower.includes('drift')) {
+    style = 'Energetic Lifestyle & Streetwear';
+  } else if (lower.includes('fashion') || lower.includes('couture') || lower.includes('luxury') || lower.includes('editorial')) {
     style = 'High-Fashion Editorial';
-  } else if (lower.includes('playful') || lower.includes('clay') || lower.includes('cute') || lower.includes('3d') || lower.includes('toy')) {
-    style = 'Playful 3D Stop-Motion';
+  } else if (lower.includes('warm') || lower.includes('home') || lower.includes('kitchen') || lower.includes('organic') || lower.includes('family')) {
+    style = 'Warm Natural Lifestyle';
   }
 
-  // Determine aspect ratio
-  let aspectRatio: '16:9' | '9:16' | '1:1' | '4:5' = '16:9';
-  if (lower.includes('tiktok') || lower.includes('reel') || lower.includes('phone') || lower.includes('vertical') || lower.includes('story') || lower.includes('9:16')) {
-    aspectRatio = '9:16';
-  } else if (lower.includes('square') || lower.includes('feed') || lower.includes('1:1') || lower.includes('bottle')) {
-    aspectRatio = '1:1';
-  } else if (lower.includes('portrait') || lower.includes('fashion') || lower.includes('4:5')) {
+  // Determine Instagram aspect ratio (default 9:16 for Reels/Stories, 4:5 for Carousels)
+  let aspectRatio: '16:9' | '9:16' | '1:1' | '4:5' = '9:16';
+  if (lower.includes('4:5') || lower.includes('carousel') || lower.includes('portrait') || lower.includes('lookbook')) {
     aspectRatio = '4:5';
+  } else if (lower.includes('1:1') || lower.includes('square')) {
+    aspectRatio = '1:1';
+  } else if (lower.includes('16:9') || lower.includes('landscape') || lower.includes('youtube')) {
+    aspectRatio = '16:9';
   }
 
-  // Determine tools - strictly from Veo, Kling, Sora, Flux.1, ElevenLabs, Pika
+  // Production formats & creator tools
   const tools: string[] = [];
-  if (contentType === 'AI Commercial Video') {
-    tools.push('Veo', 'Kling', 'ElevenLabs');
-  } else if (contentType === 'Photorealistic Product Imagery') {
-    tools.push('Flux.1', 'Veo', 'Kling');
-  } else if (contentType === 'Social Media Motion') {
-    tools.push('Sora', 'Kling', 'Pika');
-  } else if (contentType === 'Stylized Character Animation') {
-    tools.push('Pika', 'Flux.1', 'ElevenLabs');
+  if (contentType === 'Instagram Carousel (4:5)') {
+    tools.push('Instagram Carousel', 'Lightroom', 'Instagram Reels');
+  } else if (contentType === 'Instagram Stories (9:16)') {
+    tools.push('Instagram Stories', 'Instagram Reels', 'CapCut Pro');
+  } else if (contentType === 'UGC Product Demo') {
+    tools.push('UGC Video', 'Instagram Reels', 'Instagram Stories');
+  } else if (contentType === 'Audio & Voiceover Reel') {
+    tools.push('Audio & Voiceover', 'Instagram Reels', 'Instagram Stories');
   } else {
-    tools.push('ElevenLabs', 'Veo');
+    tools.push('Instagram Reels', 'Premiere Pro', 'Instagram Stories');
   }
 
   // Generate title
   const cleanPrompt = prompt.replace(/[^\w\s]/gi, '').trim();
   const words = cleanPrompt.split(' ').filter(w => w.length > 2);
-  const topicWord = words.slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Brand Creative';
-  const title = `${topicWord} — High-Impact Gen-AI Campaign`;
+  const topicWord = words.slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Instagram Brand';
+  const title = `${topicWord} — Instagram Creator Campaign`;
 
-  const description = `Dynamic ${style.toLowerCase()} production campaign based on creative prompt: "${prompt}". Calibrated with deterministic style seeds, 60 FPS motion interpolation, and photorealistic lighting passes. All assets certified for enterprise legal clearance.`;
+  const description = `Creator collaboration campaign (${style.toLowerCase()}) based on brief: "${prompt}". Structured for ${aspectRatio} Instagram delivery with a strong 3-second opening hook, organic audience storytelling, and clear Paid Partnership & whitelisting terms.`;
 
-  const deliverables = [
-    aspectRatio === '16:9' ? 'Master 4K Video (16:9 Landscape)' : 'Master Vertical Video (9:16 60fps)',
-    '5 High-Fidelity Keyframe Stills (8K Resolution)',
-    'Deterministic Seed Lock & Node Manifest File',
-    'Certified Worldwide Commercial Buyout Certificate'
-  ];
+  const deliverables = aspectRatio === '4:5'
+    ? [
+        '1x 5-Slide Editorial Instagram Carousel (4:5)',
+        '3x Supporting Story Frames with Brand Link Sticker',
+        'High-Res Edited Stills for Brand Social & Paid Ads',
+        'Signed Usage & Whitelisting Rights Agreement'
+      ]
+    : [
+        `1x Main Instagram Reel (${aspectRatio} 1080x1920)`,
+        '3x Instagram Story Frames with Link & Brand Tag',
+        'Clean Raw + Captioned Cuts for Paid Partnership Ads',
+        'Signed Usage & Whitelisting Rights Agreement'
+      ];
 
   const budget = lower.includes('cheap') || lower.includes('quick') ? '₹1,50,000 - ₹2,80,000' : '₹3,50,000 - ₹7,00,000';
   const deadline = lower.includes('rush') || lower.includes('urgent') || lower.includes('asap') ? '48 Hours Express' : '3-5 Days';

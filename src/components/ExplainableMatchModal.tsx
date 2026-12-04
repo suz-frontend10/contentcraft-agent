@@ -323,7 +323,7 @@ export const ExplainableMatchModal: React.FC<ExplainableMatchModalProps> = ({
 
                   <div>
                     <div className="flex justify-between text-[11px] text-zinc-400 mb-1">
-                      <span>15% Tools & AI Models:</span>
+                      <span>15% Formats &amp; Stack:</span>
                       <strong className="text-zinc-200">{selectedMatch.categories.toolScore}%</strong>
                     </div>
                     <div className="w-full h-1.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">

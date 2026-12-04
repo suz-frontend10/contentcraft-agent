@@ -1,6 +1,33 @@
 import { Creator, Brief, LicensingStatus } from '../types';
 import { evaluateLicensingCompatibility } from './licensing';
 
+/** Maps human-readable brief content formats (including Instagram formats) to portfolio medium flags. */
+export function classifyContentMedium(contentType?: string) {
+  const lower = (contentType || '').toLowerCase();
+  return {
+    isVideo:
+      lower.includes('video') ||
+      lower.includes('film') ||
+      lower.includes('commercial') ||
+      lower.includes('reels') ||
+      lower.includes('reel') ||
+      lower.includes('stories') ||
+      lower.includes('story') ||
+      lower.includes('ugc'),
+    isImage:
+      lower.includes('image') ||
+      lower.includes('photo') ||
+      lower.includes('packshot') ||
+      lower.includes('carousel') ||
+      lower.includes('editorial'),
+    isAudio:
+      lower.includes('audio') ||
+      lower.includes('voice') ||
+      lower.includes('sonic') ||
+      lower.includes('sound'),
+  };
+}
+
 export interface FactorScoreBreakdown {
   contentFit: number;           // 25%
   styleAndFormat: number;       // 20%
@@ -87,9 +114,7 @@ export function computeCreatorMatch(brief: Brief, creator: Creator): CreatorMatc
   const spec = (creator.specialization || '').toLowerCase();
   const bio = (creator.bio || '').toLowerCase();
 
-  const isVideoBrief = briefContent.includes('video') || briefContent.includes('film') || briefContent.includes('commercial');
-  const isImageBrief = briefContent.includes('image') || briefContent.includes('photo') || briefContent.includes('packshot');
-  const isAudioBrief = briefContent.includes('audio') || briefContent.includes('voice') || briefContent.includes('sonic');
+  const { isVideo: isVideoBrief, isImage: isImageBrief, isAudio: isAudioBrief } = classifyContentMedium(brief.contentType);
 
   const hasMatchingPortfolioMedium = creator.portfolio.some(p => {
     if (isVideoBrief && p.type === 'video') return true;
@@ -105,7 +130,12 @@ export function computeCreatorMatch(brief: Brief, creator: Creator): CreatorMatc
     missingMatches.push(`No exact ${brief.contentType} media assets in active portfolio.`);
   }
 
-  if (spec.includes(briefContent) || (isVideoBrief && (spec.includes('filmmaker') || spec.includes('director')))) {
+  if (
+    spec.includes(briefContent) ||
+    (isVideoBrief && (spec.includes('filmmaker') || spec.includes('director') || spec.includes('reels') || spec.includes('ugc') || spec.includes('storyteller'))) ||
+    (isImageBrief && (spec.includes('carousel') || spec.includes('photo') || spec.includes('visual') || spec.includes('fashion') || spec.includes('beauty'))) ||
+    (isAudioBrief && (spec.includes('audio') || spec.includes('voice') || spec.includes('sound')))
+  ) {
     contentFitScore += 20;
     positiveEvidence.push(`Specialization "${creator.specialization}" directly targets ${brief.contentType}.`);
   } else if (bio.includes(briefContent)) {

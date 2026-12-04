@@ -24,9 +24,18 @@ interface StoredUser {
   updatedAt: string;
 }
 
-// In-memory fallback store for deterministic operation when MongoDB is offline
-const memoryUsers = new Map<string, StoredUser>();
-const activeSessions = new Map<string, string>(); // token -> userId
+// Persist in-memory user and session maps across Next.js route bundles / HMR on globalThis
+declare global {
+  // eslint-disable-next-line no-var
+  var gencraftMemoryUsers: Map<string, StoredUser> | undefined;
+  // eslint-disable-next-line no-var
+  var gencraftActiveSessions: Map<string, string> | undefined;
+}
+
+const memoryUsers: Map<string, StoredUser> =
+  globalThis.gencraftMemoryUsers ?? (globalThis.gencraftMemoryUsers = new Map<string, StoredUser>());
+const activeSessions: Map<string, string> =
+  globalThis.gencraftActiveSessions ?? (globalThis.gencraftActiveSessions = new Map<string, string>()); // token -> userId
 
 // Password hashing using cryptographic SHA-256 with per-user salt
 export function hashPassword(password: string, salt: string): string {
@@ -98,11 +107,11 @@ function ensureSeedUsers() {
       salt: salt2,
       role: 'creator',
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=KarthikSubramanian&gender=male&hairColor=000000&facialHairProbability=60&accessoriesProbability=20',
-      handle: '@karthik_director.ai',
-      specialization: 'AI Filmmaker & Commercial Director',
+      handle: '@karthik.reels',
+      specialization: 'Automotive & Tech Reels Creator',
       hourlyRate: 12500,
       location: 'Bengaluru, Karnataka',
-      tools: ['Veo', 'Kling', 'Sora', 'ElevenLabs'],
+      tools: ['Instagram Reels', 'Premiere Pro', 'Sony Alpha 4K', 'Sound Design'],
       isVerified: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -192,9 +201,9 @@ export async function registerUser(params: {
     avatar: defaultAvatar,
     handle: cleanHandle,
     companyName: role === 'brand' ? (params.companyName || `${name} Studios`) : undefined,
-    specialization: role === 'creator' ? (params.specialization || 'Generative AI Creator') : undefined,
+    specialization: role === 'creator' ? (params.specialization || 'Instagram Content Creator') : undefined,
     location: params.location || 'India',
-    tools: params.tools || (role === 'creator' ? ['Veo', 'Kling', 'Flux.1'] : undefined),
+    tools: params.tools || (role === 'creator' ? ['Instagram Reels', 'Instagram Stories', 'UGC Video'] : undefined),
     hourlyRate: params.hourlyRate || (role === 'creator' ? 9500 : undefined),
     bio: params.bio,
     isVerified: true,
@@ -222,12 +231,12 @@ export async function registerUser(params: {
             name: stored.name,
             handle: stored.handle || `@${stored.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}.ai`,
             avatar: stored.avatar || defaultAvatar,
-            specialization: stored.specialization || 'Generative AI Director',
-            bio: stored.bio || 'AI Video & Visual Specialist creating commercial content with generative models.',
+            specialization: stored.specialization || 'Instagram Reels & UGC Creator',
+            bio: stored.bio || 'Instagram content creator crafting Reels, Carousels, and authentic brand collaborations.',
             location: stored.location || 'Bengaluru, India',
             languages: ['English'],
-            skills: ['AI Directing', 'Prompt Engineering'],
-            tools: stored.tools || ['Veo', 'Kling'],
+            skills: ['Instagram Reels', 'Brand Storytelling'],
+            tools: stored.tools || ['Instagram Reels', 'Instagram Stories'],
             hourlyRate: stored.hourlyRate || 9500,
             avgTurnaround: '48 Hours',
             availability: true,

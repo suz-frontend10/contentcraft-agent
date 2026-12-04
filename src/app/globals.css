@@ -3,6 +3,34 @@
 @tailwind utilities;
 
 :root {
+  --bg-main: #FAFAFA;
+  --bg-card: #FFFFFF;
+  --bg-surface: #F4F4F5;
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --text-main: #18181B;
+  --text-muted: #52525B;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #FAFAFA;
+  color: #18181B;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  .section-glow::before {
+    display: none;
+  }
+}
+
+button, a, select, input {
+  touch-action: manipulation;
+}
+
+html.dark {
   --bg-main: #09090B;
   --bg-card: #121215;
   --bg-surface: #18181B;
@@ -10,78 +38,81 @@
   --border-hover: rgba(255, 255, 255, 0.16);
   --text-main: #FFFFFF;
   --text-muted: #A1A1AA;
-}
-
-html {
-  scroll-behavior: smooth;
   background-color: #09090B;
   color: #FFFFFF;
-  -webkit-font-smoothing: antialiased;
 }
 
 body {
   min-height: 100vh;
-  background-color: #09090B;
-  color: #FFFFFF;
+  background-color: #FAFAFA;
+  color: #18181B;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
 }
 
-/* Custom Camera Cursor: hide default OS pointer on desktop so camera symbol operates smoothly */
-@media (hover: hover) and (pointer: fine) {
-  html, body, button, a, input, select, textarea, [role="button"], label {
-    cursor: none !important;
-  }
+html.dark body {
+  background-color: #09090B;
+  color: #FFFFFF;
 }
 
-/* Subtle architectural dot grid */
+/* Subtle editorial dot grid */
 .bg-grid-subtle {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Section White Light Glow Effect: Every section illuminates with clean white light on cursor movement */
+html.dark .bg-grid-subtle {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+/* Editorial card hover elevation */
 .section-glow {
   position: relative;
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
 }
 
 .section-glow:hover {
-  border-color: rgba(255, 255, 255, 0.45) !important;
-  box-shadow: 
-    0 0 35px -5px rgba(255, 255, 255, 0.22),
-    0 0 16px -2px rgba(255, 255, 255, 0.14),
-    inset 0 0 25px rgba(255, 255, 255, 0.03) !important;
+  border-color: #D4D4D8 !important;
+  box-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 4px 10px -4px rgba(24, 24, 27, 0.04) !important;
 }
 
-/* Ethereal mouse-tracking white spotlight illumination inside sections */
+html.dark .section-glow:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow:
+    0 0 32px -6px rgba(255, 255, 255, 0.16),
+    inset 0 0 20px rgba(255, 255, 255, 0.02) !important;
+}
+
 .section-glow::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.07), transparent 60%);
+  background: radial-gradient(500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(24, 24, 27, 0.025), transparent 60%);
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   z-index: 1;
+}
+
+html.dark .section-glow::before {
+  background: radial-gradient(550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.07), transparent 60%);
 }
 
 .section-glow:hover::before {
   opacity: 1;
 }
 
-/* Ensure contents stay layered above background light without stomping on higher z-indexes */
 :where(.section-glow > *) {
   position: relative;
   z-index: 2;
 }
 
-/* Fade In Motion for Every Section */
+/* Fade In Motion */
 @keyframes sectionFadeIn {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -90,7 +121,7 @@ body {
 }
 
 .animate-fade-in-section {
-  animation: sectionFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sectionFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .stagger-1 { animation-delay: 80ms; }
@@ -98,26 +129,32 @@ body {
 .stagger-3 { animation-delay: 240ms; }
 .stagger-4 { animation-delay: 320ms; }
 
-/* Professional card styling with white light hover glow */
 .pro-card {
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
+  border: 1px solid #E4E4E7;
   border-radius: 14px;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pro-card:hover {
-  border-color: rgba(255, 255, 255, 0.45) !important;
+  border-color: #D4D4D8 !important;
+  box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.08), 0 4px 10px -2px rgba(24, 24, 27, 0.04) !important;
+}
+
+html.dark .pro-card {
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.dark .pro-card:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
   background: #141418;
-  box-shadow: 
-    0 0 32px -5px rgba(255, 255, 255, 0.18),
-    0 0 12px -2px rgba(255, 255, 255, 0.1) !important;
 }
 
 /* Minimalist scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -125,12 +162,16 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272A;
+  background: #D4D4D8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
+  background: #A1A1AA;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #27272A;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -142,66 +183,39 @@ body {
 }
 
 ::selection {
-  background: #FFFFFF;
-  color: #09090B;
+  background: #E11D48;
+  color: #FFFFFF;
 }
 
 /* ==============================================================================
-   COMPREHENSIVE DESIGN TOKEN SYSTEM & LIGHT MODE ARCHITECTURE
+   LIGHT EDITORIAL COMPATIBILITY LAYER (Ensures nested modals & views stay crisp)
    ============================================================================== */
 
-html.light {
-  --bg-main: #F8FAFC;
-  --bg-card: #FFFFFF;
-  --bg-surface: #F1F5F9;
-  --border: #E2E8F0;
-  --border-hover: #CBD5E1;
-  --text-main: #0F172A;
-  --text-muted: #64748B;
-  background-color: #F8FAFC !important;
-  color: #0F172A !important;
-}
-
-html.light body {
-  background-color: #F8FAFC !important;
-  color: #0F172A !important;
-}
-
 html.light header {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border-bottom-color: #E2E8F0 !important;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-bottom-color: #E4E4E7 !important;
+  box-shadow: 0 1px 2px 0 rgba(24, 24, 27, 0.04) !important;
 }
 
-html.light .bg-grid-subtle {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
-  opacity: 0.45 !important;
-}
-
-/* Surfaces & Containers */
 html.light [class*="bg-zinc-950"],
 html.light [class*="bg-[#09090B]"],
-html.light [class*="bg-[#09090b]"],
-html.light .bg-\[\#09090B\]\/95,
-html.light .bg-\[\#09090b\] {
-  background-color: #F8FAFC !important;
+html.light [class*="bg-[#09090b]"] {
+  background-color: #FAFAFA !important;
 }
 
 html.light [class*="bg-zinc-900"],
-html.light [class*="bg-[#121215]"],
-html.light .bg-\[\#121215\] {
+html.light [class*="bg-[#121215]"] {
   background-color: #FFFFFF !important;
 }
 
 html.light [class*="bg-zinc-850"] {
-  background-color: #F1F5F9 !important;
+  background-color: #F4F4F5 !important;
 }
 
 html.light [class*="bg-zinc-800"] {
-  background-color: #E2E8F0 !important;
+  background-color: #F4F4F5 !important;
 }
 
-/* Specific sub-surfaces with light contrast */
 html.light .bg-zinc-900\/60,
 html.light .bg-zinc-900\/70,
 html.light .bg-zinc-900\/80,
@@ -211,7 +225,7 @@ html.light .bg-zinc-900\/50,
 html.light .bg-zinc-900\/40,
 html.light .bg-zinc-900\/30,
 html.light .bg-zinc-900\/20 {
-  background-color: rgba(255, 255, 255, 0.96) !important;
+  background-color: #FFFFFF !important;
 }
 
 html.light .bg-zinc-800\/90,
@@ -219,23 +233,21 @@ html.light .bg-zinc-800\/80,
 html.light .bg-zinc-800\/60,
 html.light .bg-zinc-800\/50,
 html.light .bg-zinc-800\/40 {
-  background-color: #F1F5F9 !important;
+  background-color: #F4F4F5 !important;
 }
 
-/* Modal Backdrops & Overlays */
+/* Modal Backdrops & Containers */
 html.light .fixed.inset-0[class*="bg-black"],
 html.light .fixed.inset-0[class*="bg-zinc-950"] {
-  background-color: rgba(15, 23, 42, 0.45) !important;
-  backdrop-filter: blur(8px) !important;
+  background-color: rgba(24, 24, 27, 0.42) !important;
+  backdrop-filter: blur(6px) !important;
 }
 
-/* Modal and Dialog Containers */
-html.light .fixed.inset-0 [class*="bg-zinc-900"],
-html.light .fixed.inset-0 [class*="bg-zinc-950"] {
+html.light .fixed.inset-0 [class*="bg-zinc-900"]:not([class*="dark:bg-white"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]),
+html.light .fixed.inset-0 [class*="bg-zinc-950"]:not([class*="dark:bg-white"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]) {
   background-color: #FFFFFF !important;
-  color: #0F172A !important;
-  border-color: #E2E8F0 !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+  color: #18181B !important;
+  border-color: #E4E4E7 !important;
 }
 
 /* Borders */
@@ -243,29 +255,29 @@ html.light [class*="border-zinc-800"],
 html.light [class*="border-zinc-850"],
 html.light [class*="border-zinc-750"],
 html.light [class*="border-zinc-700"] {
-  border-color: #E2E8F0 !important;
+  border-color: #E4E4E7 !important;
 }
 
 /* Typography Hierarchy in Light Mode */
 html.light .text-white,
 html.light .text-zinc-100 {
-  color: #0F172A !important;
+  color: #18181B !important;
 }
 
 html.light .text-zinc-200,
 html.light .text-zinc-300 {
-  color: #1E293B !important;
+  color: #27272A !important;
 }
 
 html.light .text-zinc-400 {
-  color: #64748B !important;
+  color: #52525B !important;
 }
 
 html.light .text-zinc-500 {
-  color: #94A3B8 !important;
+  color: #71717A !important;
 }
 
-/* Preserve bright colored text on badges and status pills */
+/* Preserve bright colored text on badges & status pills */
 html.light .text-emerald-300,
 html.light .text-emerald-400 {
   color: #059669 !important;
@@ -287,140 +299,74 @@ html.light .text-rose-400 {
   color: #E11D48 !important;
 }
 
-/* Solid colored buttons retain their crisp white text */
-html.light [class*="bg-emerald-"] .text-white,
-html.light [class*="bg-blue-"] .text-white,
-html.light [class*="bg-purple-"] .text-white,
-html.light [class*="bg-rose-"] .text-white {
+/* Preserve white text ONLY on actual solid accent backgrounds (never selection:bg-* classes on body) */
+html.light .bg-emerald-500 .text-white,
+html.light .bg-emerald-600 .text-white,
+html.light .bg-blue-500 .text-white,
+html.light .bg-blue-600 .text-white,
+html.light .bg-purple-500 .text-white,
+html.light .bg-purple-600 .text-white,
+html.light .bg-rose-500 .text-white,
+html.light .bg-rose-600 .text-white,
+html.light button.bg-rose-600,
+html.light button.bg-emerald-600,
+html.light .bg-rose-600.text-white,
+html.light .bg-emerald-600.text-white {
   color: #FFFFFF !important;
 }
 
-/* Primary Dark Buttons in Light Mode (Inverted for maximum contrast) */
+/* Primary Buttons & Dark Badges in Light Mode */
 html.light button.bg-white,
-html.light button.bg-zinc-100,
-html.light a.bg-white {
-  background-color: #0F172A !important;
+html.light a.bg-white,
+html.light button.bg-zinc-100:not(nav button),
+html.light .bg-zinc-900[class*="dark:bg-white"] {
+  background-color: #18181B !important;
   color: #FFFFFF !important;
 }
 
 html.light button.bg-white:hover,
-html.light button.bg-zinc-100:hover,
-html.light a.bg-white:hover {
-  background-color: #1E293B !important;
+html.light a.bg-white:hover,
+html.light button.bg-zinc-100:not(nav button):hover,
+html.light .bg-zinc-900[class*="dark:bg-white"]:hover {
+  background-color: #27272A !important;
 }
 
 html.light button.bg-white span,
 html.light button.bg-white svg,
-html.light button.bg-zinc-100 span,
-html.light button.bg-zinc-100 svg {
+html.light button.bg-zinc-100:not(nav button) span,
+html.light button.bg-zinc-100:not(nav button) svg,
+html.light .bg-zinc-900[class*="dark:bg-white"] span,
+html.light .bg-zinc-900[class*="dark:bg-white"] svg {
   color: #FFFFFF !important;
 }
 
-/* Regular white containers remain clean white */
-html.light .bg-white:not(button):not(a) {
+html.light .bg-white:not(button):not(a):not(.bg-zinc-900) {
   background-color: #FFFFFF !important;
-  color: #0F172A !important;
+  color: #18181B !important;
 }
 
-/* Logo mark */
 html.light .bg-white.text-zinc-950 {
-  background-color: #0F172A !important;
+  background-color: #18181B !important;
   color: #FFFFFF !important;
 }
 
-/* Form Inputs, Textareas, Selects */
+/* Inputs */
 html.light input:not([type="checkbox"]):not([type="radio"]),
 html.light textarea,
 html.light select {
   background-color: #FFFFFF !important;
-  color: #0F172A !important;
-  border-color: #CBD5E1 !important;
+  color: #18181B !important;
+  border-color: #D4D4D8 !important;
 }
 
 html.light input:not([type="checkbox"]):not([type="radio"]):focus,
 html.light textarea:focus,
 html.light select:focus {
-  border-color: #3B82F6 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15) !important;
+  border-color: #E11D48 !important;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.12) !important;
 }
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #94A3B8 !important;
+  color: #A1A1AA !important;
 }
-
-/* Cards & Elevated Containers */
-html.light .pro-card {
-  background: #FFFFFF !important;
-  border-color: #E2E8F0 !important;
-  color: #0F172A !important;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important;
-}
-
-html.light .pro-card:hover {
-  background: #FFFFFF !important;
-  border-color: #94A3B8 !important;
-  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03) !important;
-}
-
-html.light .section-glow {
-  background-color: #FFFFFF !important;
-  border-color: #E2E8F0 !important;
-}
-
-html.light .section-glow:hover {
-  border-color: rgba(15, 23, 42, 0.25) !important;
-  box-shadow: 
-    0 0 35px -5px rgba(0, 0, 0, 0.06),
-    0 4px 16px -2px rgba(0, 0, 0, 0.04),
-    inset 0 0 25px rgba(0, 0, 0, 0.01) !important;
-}
-
-html.light .section-glow::before {
-  background: radial-gradient(550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(15, 23, 42, 0.03), transparent 60%) !important;
-}
-
-/* Dropdown Menus and Popovers */
-html.light [role="menu"],
-html.light [role="listbox"],
-html.light [data-dropdown],
-html.light .dropdown-menu {
-  background-color: #FFFFFF !important;
-  border-color: #E2E8F0 !important;
-  color: #0F172A !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* Tables in Light Mode */
-html.light table,
-html.light thead,
-html.light tbody,
-html.light tr,
-html.light th,
-html.light td {
-  border-color: #E2E8F0 !important;
-}
-
-html.light thead tr {
-  background-color: #F1F5F9 !important;
-  color: #0F172A !important;
-}
-
-html.light tbody tr:hover {
-  background-color: #F8FAFC !important;
-}
-
-/* Light Mode Scrollbars */
-html.light ::-webkit-scrollbar-thumb {
-  background: #CBD5E1 !important;
-}
-
-html.light ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8 !important;
-}
-
-html.light ::selection {
-  background: #0F172A !important;
-  color: #FFFFFF !important;
-}
-

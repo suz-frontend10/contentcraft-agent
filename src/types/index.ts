@@ -105,6 +105,10 @@ export interface Creator {
   gender?: 'male' | 'female';
   licensingTerms?: CreatorLicensingTerms;
   completeness?: number;
+  followersCount?: string;
+  engagementRate?: string;
+  niche?: string;
+  whitelistingAvailable?: boolean;
 }
 
 export interface ChatMessage {

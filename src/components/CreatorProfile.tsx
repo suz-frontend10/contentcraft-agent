@@ -114,31 +114,31 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
             alt={creator.name}
             className="w-full h-full object-cover opacity-50"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#121215] via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
           
           {creator.availableNow && (
-            <div className="absolute top-4 right-4 bg-zinc-900/90 border border-zinc-700 text-zinc-200 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
+            <div className="absolute top-4 right-4 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-200 text-xs font-medium px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-sm shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Available for Hire</span>
+              <span>Available for Collaborations</span>
             </div>
           )}
         </div>
 
         {/* Profile Info */}
-        <div className="px-6 sm:px-8 pb-7 pt-0 relative">
+        <div className="px-6 sm:px-8 pb-7 pt-4 relative">
           
-          <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-5 -mt-16 sm:-mt-20 mb-6">
+          <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-5 mb-6">
             
             {/* Avatar & Headings */}
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
-              <div className="relative">
+              <div className="relative -mt-14 sm:-mt-16 shrink-0">
                 <img
                   src={creator.avatar}
                   alt={creator.name}
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover bg-zinc-900 border-2 border-zinc-800 shadow-lg"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover bg-white dark:bg-zinc-900 border-2 border-white dark:border-zinc-800 shadow-lg"
                 />
                 {creator.isVerified && (
-                  <div className="absolute -bottom-1 -right-1 bg-zinc-900 text-emerald-400 p-1.5 rounded-lg border border-zinc-700" title="Verified AI Workflow">
+                  <div className="absolute -bottom-1 -right-1 bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm" title="Verified Instagram Creator">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                 )}
@@ -175,29 +175,29 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
             </div>
 
             {/* CTAs */}
-            <div className="flex items-center gap-2.5 w-full lg:w-auto">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
               {onOpenChat && (
                 <button
                   onClick={() => onOpenChat(creator)}
-                  className="flex-1 lg:flex-initial px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
+                  className="min-h-[42px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-zinc-300" />
+                  <MessageSquare className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
                   <span>Chat Directly</span>
                 </button>
               )}
 
               <button
                 onClick={() => onRequestBriefForCreator(creator)}
-                className="flex-1 lg:flex-initial px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-xs transition-colors"
+                className="min-h-[42px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-xs transition-colors whitespace-nowrap"
               >
                 Send Brief
               </button>
 
               <button
                 onClick={() => onHireDirect(creator)}
-                className="flex-1 lg:flex-initial px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
+                className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-0 px-4 sm:px-5 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <Briefcase className="w-3.5 h-3.5" />
+                <Briefcase className="w-3.5 h-3.5 shrink-0" />
                 <span>Hire Creator (₹{creator.hourlyRate.toLocaleString('en-IN')}/hr)</span>
               </button>
             </div>
@@ -246,7 +246,7 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
             >
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 flex items-center justify-between">
-                  <span>Model Toolset</span>
+                  <span>Instagram Formats &amp; Stack</span>
                   <Cpu className="w-3.5 h-3.5 text-zinc-400" />
                 </h2>
                 <div className="flex flex-wrap gap-1.5">
@@ -284,14 +284,14 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center justify-between border-b border-zinc-800 mb-6 overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-6 shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 mb-6">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-1 sm:gap-6">
           <button
             onClick={() => setActiveTab('portfolio')}
-            className={`pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 pb-2.5 sm:pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'portfolio'
-                ? 'border-white text-white'
-                : 'border-transparent text-zinc-400 hover:text-white'
+                ? 'border-zinc-900 text-zinc-950 dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
             <Film className="w-3.5 h-3.5" />
@@ -300,22 +300,22 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
 
           <button
             onClick={() => setActiveTab('workflow')}
-            className={`pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 pb-2.5 sm:pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'workflow'
-                ? 'border-white text-white'
-                : 'border-transparent text-zinc-400 hover:text-white'
+                ? 'border-zinc-900 text-zinc-950 dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Workflow Pipeline</span>
+            <span>Production Process</span>
           </button>
 
           <button
             onClick={() => setActiveTab('reviews')}
-            className={`pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 pb-2.5 sm:pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'reviews'
-                ? 'border-white text-white'
-                : 'border-transparent text-zinc-400 hover:text-white'
+                ? 'border-zinc-900 text-zinc-950 dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
             <Star className="w-3.5 h-3.5" />
@@ -324,14 +324,14 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
 
           <button
             onClick={() => setActiveTab('specs')}
-            className={`pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[40px] sm:min-h-0 pb-2.5 sm:pb-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors ${
               activeTab === 'specs'
-                ? 'border-white text-white'
-                : 'border-transparent text-zinc-400 hover:text-white'
+                ? 'border-zinc-900 text-zinc-950 dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            <span>Technical Specs</span>
+            <span>Campaign Specs</span>
           </button>
         </div>
 
@@ -422,7 +422,7 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
                         {item.title}
                       </h3>
                       <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                        {item.workflowDescription || item.specificModel || 'Verified AI production asset.'}
+                        {item.workflowDescription || item.specificModel || 'Verified Instagram brand campaign deliverable.'}
                       </p>
                     </div>
 
@@ -440,7 +440,7 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
         </>
       )}
 
-      {/* Tab Content 2: Verified AI Workflows */}
+      {/* Tab Content 2: Instagram Production Workflow */}
       {activeTab === 'workflow' && (
         <div 
           onMouseMove={handleCardMouseMove}
@@ -448,36 +448,36 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
         >
           <div>
             <h2 className="text-base font-bold text-white">
-              Audited Generation Pipeline
+              Structured Instagram Production Workflow
             </h2>
             <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
-              Every deliverable from {creator.name} is processed through a strict four-stage seed verification pipeline for enterprise safety.
+              Every collaboration with {creator.name} follows a structured four-stage brief, shoot, review, and rights clearance workflow.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
               <span className="text-xs font-mono font-bold text-zinc-400">01</span>
-              <h4 className="font-semibold text-xs text-white">Prompt & Seed Locking</h4>
-              <p className="text-xs text-zinc-400">Deterministic seeds generated with style reference flags (--sref).</p>
+              <h4 className="font-semibold text-xs text-white">Hook &amp; Shot List</h4>
+              <p className="text-xs text-zinc-400">Align on 3-second opening hook, talking points, and brand product placement.</p>
             </div>
 
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
               <span className="text-xs font-mono font-bold text-zinc-400">02</span>
-              <h4 className="font-semibold text-xs text-white">LoRA & ControlNet</h4>
-              <p className="text-xs text-zinc-400">Surface normal maps and depth buffers to preserve product geometry.</p>
+              <h4 className="font-semibold text-xs text-white">On-Camera &amp; Natural Light Shoot</h4>
+              <p className="text-xs text-zinc-400">Shot natively in vertical 9:16 Reels or 4:5 portrait framing.</p>
             </div>
 
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
               <span className="text-xs font-mono font-bold text-zinc-400">03</span>
-              <h4 className="font-semibold text-xs text-white">Motion Interpolation</h4>
-              <p className="text-xs text-zinc-400">Camera paths rendered at 60 FPS with optical flow stabilization.</p>
+              <h4 className="font-semibold text-xs text-white">Edit, Color &amp; Captions</h4>
+              <p className="text-xs text-zinc-400">Beat-synced pacing, crisp typography captions, and brand review cuts.</p>
             </div>
 
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
               <span className="text-xs font-mono font-bold text-emerald-400">04</span>
-              <h4 className="font-semibold text-xs text-white">Commercial Clearance</h4>
-              <p className="text-xs text-zinc-400">Certified for 100% enterprise copyright buyout.</p>
+              <h4 className="font-semibold text-xs text-white">Usage &amp; Whitelisting Clearance</h4>
+              <p className="text-xs text-zinc-400">Ready for organic collab post, Paid Partnership tag, and ad whitelisting.</p>
             </div>
           </div>
         </div>
@@ -525,19 +525,21 @@ export const CreatorProfile: React.FC<CreatorProfileProps> = ({
           onMouseMove={handleCardMouseMove}
           className="bg-white dark:bg-[#121215] rounded-xl border border-zinc-200 dark:border-white/10 p-6 space-y-4 section-glow relative"
         >
-          <h2 className="text-sm font-semibold text-white">Technical Infrastructure</h2>
+          <h2 className="text-sm font-semibold text-white">Production Setup &amp; Collaboration Terms</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800">
-              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Compute Cluster</span>
-              <p className="font-medium text-white mt-1">Dual NVIDIA RTX 4090 24GB + A100 Nodes</p>
+              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Audience &amp; Reach</span>
+              <p className="font-medium text-white mt-1">
+                {creator.followersCount ? `${creator.followersCount} Followers • ${creator.engagementRate || '4.8%'} ER` : 'Verified Instagram Reach'}
+              </p>
             </div>
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800">
-              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Upscaling</span>
-              <p className="font-medium text-white mt-1">Up to 16K Latent Resolution (Flux.1 Pro HD)</p>
+              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Delivery Formats</span>
+              <p className="font-medium text-white mt-1">9:16 Reels, Stories &amp; 4:5 Carousels (1080p / 4K)</p>
             </div>
             <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800">
-              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Commercial Terms</span>
-              <p className="font-medium text-white mt-1">Perpetual Worldwide Commercial Buyout</p>
+              <span className="text-zinc-500 text-[11px] block uppercase font-medium">Partnership Rights</span>
+              <p className="font-medium text-white mt-1">Paid Partnership, Whitelisting &amp; Usage Clearances</p>
             </div>
           </div>
         </div>
