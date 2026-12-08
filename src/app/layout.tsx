@@ -1,22 +1,26 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import './globals.css';
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
-  description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
+  title: 'GenCraft — Instagram Creator Collaboration Studio',
+  description:
+    'GenCraft makes Instagram creator collaborations simple: discover vetted creators, plan constrained paid or barter campaigns, and manage approvals effortlessly.',
   icons: {
     icon: '/favicon.ico',
   },
   openGraph: {
-    title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
-    description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
+    title: 'GenCraft — Instagram Creator Collaboration Studio',
+    description:
+      'GenCraft makes Instagram creator collaborations simple: discover vetted creators, plan constrained paid or barter campaigns, and manage approvals effortlessly.',
     siteName: 'GenCraft',
     type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'GenCraft — Instagram Creator & Brand Collaboration Studio',
-    description: 'Connect brands with vetted Instagram content creators for Reels, Carousels, Stories, UGC campaigns, paid usage rights, and deliverable approvals.',
   },
 };
 
@@ -27,27 +31,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="light">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var saved = localStorage.getItem('gencraft_theme') || localStorage.getItem('createai_theme');
-                  if (saved === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.classList.remove('light');
-                  } else {
-                    document.documentElement.classList.add('light');
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
-      <body className="antialiased min-h-screen bg-[#FAFAFA] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 selection:bg-rose-600 selection:text-white">
+      <body className={`${inter.className} antialiased min-h-screen bg-[#FAFAF7] text-[#202522] selection:bg-[#365B4D] selection:text-white`}>
         {children}
       </body>
     </html>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUserId, getUserByIdAsync } from '@/lib/userStore';
+import { getSessionUserIdAsync, getUserByIdAsync } from '@/lib/userStore';
 
 export async function GET(req: NextRequest) {
   try {
@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
-    const userId = getSessionUserId(sessionToken);
+    const userId = await getSessionUserIdAsync(sessionToken);
     if (!userId) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }

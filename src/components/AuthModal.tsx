@@ -7,7 +7,6 @@ import {
   X, 
   Sparkles, 
   ShieldCheck, 
-  User, 
   Briefcase, 
   ArrowRight, 
   CheckCircle2, 
@@ -134,40 +133,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg(err.message || 'Google Auth Error');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // Demo Login Quick-links
-  const handleQuickLogin = (role: UserRole) => {
-    if (role === 'brand') {
-      const brandUser: UserAccount = {
-        id: 'user-brand-kaveri',
-        name: 'Kaveri Creative Studios',
-        email: 'campaigns@kaveristudios.in',
-        role: 'brand',
-        avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=120&q=80',
-        handle: '@kaveri_studios',
-        companyName: 'Kaveri Creative Studios (Bengaluru & Delhi)',
-        isVerified: true,
-      };
-      onLoginSuccess(brandUser);
-      onClose();
-    } else {
-      const creatorUser: UserAccount = {
-        id: 'creator-1',
-        name: 'Karthik Subramanian',
-        email: 'karthik@karthikreels.in',
-        role: 'creator',
-        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
-        handle: '@karthik.reels',
-        specialization: 'Automotive & Tech Reels Creator',
-        hourlyRate: 12500,
-        location: 'Bengaluru, Karnataka',
-        tools: ['Instagram Reels', 'Premiere Pro', 'Sony Alpha 4K', 'Sound Design'],
-        isVerified: true,
-      };
-      onLoginSuccess(creatorUser);
-      onClose();
     }
   };
 
@@ -341,24 +306,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950/35 dark:bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
       <div 
-        className="w-full max-w-xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:my-8"
+        className="w-full max-w-xl bg-white border border-[#E2E6E1] rounded-t-2xl sm:rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[92dvh] sm:my-8"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Strip matching Hero Gradient */}
-        <div className="h-1 w-full bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-500 shrink-0" />
-
         {/* Modal Header */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50/70 via-white to-indigo-50/60 dark:from-rose-500/10 dark:via-[#141418] dark:to-indigo-500/10 shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-[#E2E6E1] flex items-center justify-between gap-2 bg-[#FAFAF7] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white flex items-center justify-center text-white dark:text-zinc-950 font-black text-xs tracking-tighter shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#365B4D] flex items-center justify-center text-white font-semibold text-xs tracking-tight shrink-0">
               GC
             </div>
             <div className="min-w-0">
-              <h3 className="font-semibold text-zinc-950 dark:text-white text-sm sm:text-base truncate">
+              <h3 className="font-semibold text-[#202522] text-sm sm:text-base truncate">
                 GenCraft Account &amp; Role
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                Instagram Creator &amp; Brand Collaboration Studio
+              <p className="text-xs text-[#68716B] truncate">
+                Instagram Creator &amp; Brand Collaborations
               </p>
             </div>
           </div>
@@ -367,22 +329,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close account modal"
-            className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg bg-white/80 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
+            className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg bg-white border border-[#E2E6E1] text-[#68716B] hover:text-[#202522] hover:bg-[#F1F3EF] transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Controls: Signup vs Login vs Reset */}
-        <div className="px-4 sm:px-6 py-2.5 bg-zinc-50/90 dark:bg-zinc-900/50 border-b border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 overflow-x-auto no-scrollbar">
+        <div className="px-4 sm:px-6 py-2.5 bg-[#FAFAF7] border-b border-[#E2E6E1] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F1F3EF] border border-[#E2E6E1] overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => { setAuthMode('signup'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 authMode === 'signup'
-                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                  ? 'bg-[#365B4D] text-white font-semibold'
+                  : 'text-[#68716B] hover:text-[#202522]'
               }`}
             >
               Register Account
@@ -390,10 +352,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => { setAuthMode('login'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 authMode === 'login'
-                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                  ? 'bg-[#365B4D] text-white font-semibold'
+                  : 'text-[#68716B] hover:text-[#202522]'
               }`}
             >
               Sign In
@@ -401,18 +363,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => { setAuthMode('reset'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 authMode === 'reset'
-                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                  ? 'bg-[#365B4D] text-white font-semibold'
+                  : 'text-[#68716B] hover:text-[#202522]'
               }`}
             >
               Reset Password
             </button>
           </div>
 
-          <span className="hidden sm:inline-flex text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 items-center gap-1 whitespace-nowrap">
-            <ShieldCheck className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+          <span className="hidden sm:inline-flex text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#E7EDE8] text-[#29483C] border border-[#365B4D]/20 items-center gap-1 whitespace-nowrap">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#365B4D]" />
             Verified Creators
           </span>
         </div>
@@ -467,7 +429,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-lg bg-[#365B4D] hover:bg-[#29483C] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
                 <span>Send Reset Link</span>
@@ -511,7 +473,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-lg bg-[#365B4D] hover:bg-[#29483C] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -531,40 +493,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               
               {/* Role Selection Cards */}
               <div>
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Select Account Role</label>
+                <label className="block text-xs font-medium text-[#202522] mb-1.5">Select Account Role</label>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setSelectedRole('creator')}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-lg border text-left transition-colors ${
                       selectedRole === 'creator'
-                        ? 'bg-rose-50/90 dark:bg-rose-500/10 border-rose-500 ring-1 ring-rose-500/30 shadow-sm'
-                        : 'bg-zinc-50/80 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
+                        ? 'bg-[#E7EDE8] border-[#365B4D] ring-1 ring-[#365B4D]/25'
+                        : 'bg-[#FAFAF7] border-[#E2E6E1] hover:border-[#365B4D]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <Sparkles className={`w-4 h-4 ${selectedRole === 'creator' ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-400'}`} />
-                      {selectedRole === 'creator' && <CheckCircle2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />}
+                      <Sparkles className={`w-4 h-4 ${selectedRole === 'creator' ? 'text-[#365B4D]' : 'text-[#68716B]'}`} />
+                      {selectedRole === 'creator' && <CheckCircle2 className="w-3.5 h-3.5 text-[#365B4D]" />}
                     </div>
-                    <div className="font-semibold text-xs text-zinc-950 dark:text-white">Instagram Creator</div>
-                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400">Offer Reels, Stories, UGC &amp; collab rates</div>
+                    <div className="font-semibold text-xs text-[#202522]">Instagram Creator</div>
+                    <div className="text-[11px] text-[#68716B]">Offer Reels, Stories, UGC &amp; collab rates</div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSelectedRole('brand')}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-lg border text-left transition-colors ${
                       selectedRole === 'brand'
-                        ? 'bg-indigo-50/90 dark:bg-indigo-500/10 border-indigo-500 ring-1 ring-indigo-500/30 shadow-sm'
-                        : 'bg-zinc-50/80 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
+                        ? 'bg-[#E7EDE8] border-[#365B4D] ring-1 ring-[#365B4D]/25'
+                        : 'bg-[#FAFAF7] border-[#E2E6E1] hover:border-[#365B4D]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <Briefcase className={`w-4 h-4 ${selectedRole === 'brand' ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-400'}`} />
-                      {selectedRole === 'brand' && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
+                      <Briefcase className={`w-4 h-4 ${selectedRole === 'brand' ? 'text-[#365B4D]' : 'text-[#68716B]'}`} />
+                      {selectedRole === 'brand' && <CheckCircle2 className="w-3.5 h-3.5 text-[#365B4D]" />}
                     </div>
-                    <div className="font-semibold text-xs text-zinc-950 dark:text-white">Brand / Client</div>
-                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400">Post briefs &amp; collaborate with creators</div>
+                    <div className="font-semibold text-xs text-[#202522]">Brand / Client</div>
+                    <div className="text-[11px] text-[#68716B]">Plan campaigns &amp; collaborate with creators</div>
                   </button>
                 </div>
               </div>
@@ -672,7 +634,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-lg bg-[#365B4D] hover:bg-[#29483C] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -688,42 +650,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </form>
           )}
-
-          {/* Quick Demo Logins */}
-          <div className="pt-3 border-t border-zinc-200/80 dark:border-zinc-800">
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-2">
-              Quick Demo Access
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('brand')}
-                className="p-2.5 rounded-xl bg-zinc-50 hover:bg-indigo-50/70 dark:bg-zinc-900/70 dark:hover:bg-indigo-500/10 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-500/40 text-left transition-colors flex items-center gap-2.5"
-              >
-                <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                  <Briefcase className="w-3.5 h-3.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-semibold text-zinc-900 dark:text-white block truncate">Kaveri Studios</span>
-                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Brand Partner Account</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('creator')}
-                className="p-2.5 rounded-xl bg-zinc-50 hover:bg-rose-50/70 dark:bg-zinc-900/70 dark:hover:bg-rose-500/10 border border-zinc-200 dark:border-zinc-800 hover:border-rose-300 dark:hover:border-rose-500/40 text-left transition-colors flex items-center gap-2.5"
-              >
-                <div className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <User className="w-3.5 h-3.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-semibold text-zinc-900 dark:text-white block truncate">Karthik Subramanian</span>
-                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Instagram Creator Account</span>
-                </div>
-              </button>
-            </div>
-          </div>
 
         </div>
       </div>

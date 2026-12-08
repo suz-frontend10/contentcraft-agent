@@ -3,116 +3,73 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #FAFAFA;
+  --bg-main: #FAFAF7;
   --bg-card: #FFFFFF;
-  --bg-surface: #F4F4F5;
-  --border: #E4E4E7;
-  --border-hover: #D4D4D8;
-  --text-main: #18181B;
-  --text-muted: #52525B;
+  --bg-surface: #F1F3EF;
+  --border: #E2E6E1;
+  --border-hover: #C8D0C7;
+  --text-main: #202522;
+  --text-muted: #68716B;
+  --accent: #365B4D;
+  --accent-hover: #29483C;
+  --accent-subtle: #E7EDE8;
+  --status-success: #39734F;
+  --status-warning: #A66B24;
+  --status-error: #B54747;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #FAFAFA;
-  color: #18181B;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (hover: none) {
-  .section-glow::before {
-    display: none;
-  }
-}
-
-button, a, select, input {
+button, a, select, input, textarea {
   touch-action: manipulation;
 }
 
-html.dark {
-  --bg-main: #09090B;
-  --bg-card: #121215;
-  --bg-surface: #18181B;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
-  --text-main: #FFFFFF;
-  --text-muted: #A1A1AA;
-  background-color: #09090B;
-  color: #FFFFFF;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 body {
   min-height: 100vh;
-  background-color: #FAFAFA;
-  color: #18181B;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   overflow-x: hidden;
 }
 
-html.dark body {
-  background-color: #09090B;
-  color: #FFFFFF;
-}
-
-/* Subtle editorial dot grid */
-.bg-grid-subtle {
-  background-image: radial-gradient(rgba(24, 24, 27, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-html.dark .bg-grid-subtle {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-}
-
-/* Editorial card hover elevation */
+/* Calm editorial surface transition */
 .section-glow {
   position: relative;
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .section-glow:hover {
-  border-color: #D4D4D8 !important;
-  box-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 4px 10px -4px rgba(24, 24, 27, 0.04) !important;
+  border-color: var(--border-hover);
+  box-shadow: 0 4px 14px -4px rgba(32, 37, 34, 0.07);
 }
 
-html.dark .section-glow:hover {
-  border-color: rgba(255, 255, 255, 0.35) !important;
-  box-shadow:
-    0 0 32px -6px rgba(255, 255, 255, 0.16),
-    inset 0 0 20px rgba(255, 255, 255, 0.02) !important;
+.pro-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.section-glow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(24, 24, 27, 0.025), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-  z-index: 1;
+.pro-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 4px 14px -4px rgba(32, 37, 34, 0.07);
 }
 
-html.dark .section-glow::before {
-  background: radial-gradient(550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.07), transparent 60%);
-}
-
-.section-glow:hover::before {
-  opacity: 1;
-}
-
-:where(.section-glow > *) {
-  position: relative;
-  z-index: 2;
-}
-
-/* Fade In Motion */
 @keyframes sectionFadeIn {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -121,37 +78,25 @@ html.dark .section-glow::before {
 }
 
 .animate-fade-in-section {
-  animation: sectionFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sectionFadeIn 180ms ease-out forwards;
 }
 
-.stagger-1 { animation-delay: 80ms; }
-.stagger-2 { animation-delay: 160ms; }
-.stagger-3 { animation-delay: 240ms; }
-.stagger-4 { animation-delay: 320ms; }
-
-.pro-card {
-  background: #FFFFFF;
-  border: 1px solid #E4E4E7;
-  border-radius: 14px;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.animate-fade-in {
+  animation: sectionFadeIn 160ms ease-out forwards;
 }
 
-.pro-card:hover {
-  border-color: #D4D4D8 !important;
-  box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.08), 0 4px 10px -2px rgba(24, 24, 27, 0.04) !important;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-html.dark .pro-card {
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-html.dark .pro-card:hover {
-  border-color: rgba(255, 255, 255, 0.35) !important;
-  background: #141418;
-}
-
-/* Minimalist scrollbar */
+/* Minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -162,16 +107,12 @@ html.dark .pro-card:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4D4D8;
+  background: #D0D6CE;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A1A1AA;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: #27272A;
+  background: #9AA39C;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -183,37 +124,53 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 ::selection {
-  background: #E11D48;
+  background: #365B4D;
   color: #FFFFFF;
 }
 
 /* ==============================================================================
-   LIGHT EDITORIAL COMPATIBILITY LAYER (Ensures nested modals & views stay crisp)
+   LIGHT EDITORIAL PALETTE HARMONIZATION (Ensures all shared views & dialogs align)
    ============================================================================== */
 
 html.light header {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  border-bottom-color: #E4E4E7 !important;
-  box-shadow: 0 1px 2px 0 rgba(24, 24, 27, 0.04) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-bottom-color: #E2E6E1 !important;
+  box-shadow: 0 1px 2px 0 rgba(32, 37, 34, 0.03) !important;
 }
 
-html.light [class*="bg-zinc-950"],
-html.light [class*="bg-[#09090B]"],
-html.light [class*="bg-[#09090b]"] {
-  background-color: #FAFAFA !important;
+html.light [class*="bg-zinc-950"]:not(button):not([role="button"]),
+html.light [class*="bg-[#09090B]"]:not(button),
+html.light [class*="bg-[#09090b]"]:not(button) {
+  background-color: #FAFAF7 !important;
 }
 
-html.light [class*="bg-zinc-900"],
-html.light [class*="bg-[#121215]"] {
+html.light [class*="bg-zinc-900"]:not(button):not([role="button"]),
+html.light [class*="bg-[#121215]"]:not(button) {
   background-color: #FFFFFF !important;
 }
 
-html.light [class*="bg-zinc-850"] {
-  background-color: #F4F4F5 !important;
+html.light button.bg-zinc-900,
+html.light button.bg-zinc-950,
+html.light a.bg-zinc-900 {
+  background-color: #365B4D !important;
+  color: #FFFFFF !important;
 }
 
+html.light button.bg-zinc-900 *,
+html.light button.bg-zinc-950 *,
+html.light a.bg-zinc-900 * {
+  color: #FFFFFF !important;
+}
+
+html.light button.bg-zinc-900:hover,
+html.light button.bg-zinc-950:hover,
+html.light a.bg-zinc-900:hover {
+  background-color: #29483C !important;
+}
+
+html.light [class*="bg-zinc-850"],
 html.light [class*="bg-zinc-800"] {
-  background-color: #F4F4F5 !important;
+  background-color: #F1F3EF !important;
 }
 
 html.light .bg-zinc-900\/60,
@@ -233,140 +190,131 @@ html.light .bg-zinc-800\/80,
 html.light .bg-zinc-800\/60,
 html.light .bg-zinc-800\/50,
 html.light .bg-zinc-800\/40 {
-  background-color: #F4F4F5 !important;
+  background-color: #F1F3EF !important;
 }
 
-/* Modal Backdrops & Containers */
+/* Modal Backdrops & Dialog Containers */
 html.light .fixed.inset-0[class*="bg-black"],
 html.light .fixed.inset-0[class*="bg-zinc-950"] {
-  background-color: rgba(24, 24, 27, 0.42) !important;
-  backdrop-filter: blur(6px) !important;
+  background-color: rgba(32, 37, 34, 0.36) !important;
+  backdrop-filter: blur(4px) !important;
 }
 
-html.light .fixed.inset-0 [class*="bg-zinc-900"]:not([class*="dark:bg-white"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]),
-html.light .fixed.inset-0 [class*="bg-zinc-950"]:not([class*="dark:bg-white"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]) {
+html.light .fixed.inset-0 [class*="bg-zinc-900"]:not(button):not([class*="bg-rose-"]):not([class*="bg-[#365B4D]"]),
+html.light .fixed.inset-0 [class*="bg-zinc-950"]:not(button):not([class*="bg-rose-"]):not([class*="bg-[#365B4D]"]) {
   background-color: #FFFFFF !important;
-  color: #18181B !important;
-  border-color: #E4E4E7 !important;
+  color: #202522 !important;
+  border-color: #E2E6E1 !important;
 }
 
-/* Borders */
+/* Subtle Editorial Borders */
 html.light [class*="border-zinc-800"],
 html.light [class*="border-zinc-850"],
 html.light [class*="border-zinc-750"],
 html.light [class*="border-zinc-700"] {
-  border-color: #E4E4E7 !important;
+  border-color: #E2E6E1 !important;
 }
 
-/* Typography Hierarchy in Light Mode */
+/* Text Contrast */
 html.light .text-white,
-html.light .text-zinc-100 {
-  color: #18181B !important;
+html.light .text-zinc-100,
+html.light .text-zinc-950 {
+  color: #202522 !important;
 }
 
 html.light .text-zinc-200,
-html.light .text-zinc-300 {
-  color: #27272A !important;
+html.light .text-zinc-300,
+html.light .text-zinc-800,
+html.light .text-zinc-900 {
+  color: #202522 !important;
 }
 
-html.light .text-zinc-400 {
-  color: #52525B !important;
+html.light .text-zinc-400,
+html.light .text-zinc-500,
+html.light .text-zinc-600 {
+  color: #68716B !important;
 }
 
-html.light .text-zinc-500 {
-  color: #71717A !important;
-}
-
-/* Preserve bright colored text on badges & status pills */
-html.light .text-emerald-300,
-html.light .text-emerald-400 {
-  color: #059669 !important;
-}
-html.light .text-blue-300,
-html.light .text-blue-400 {
-  color: #2563EB !important;
-}
-html.light .text-purple-300,
-html.light .text-purple-400 {
-  color: #7C3AED !important;
-}
-html.light .text-amber-300,
-html.light .text-amber-400 {
-  color: #D97706 !important;
-}
-html.light .text-rose-300,
-html.light .text-rose-400 {
-  color: #E11D48 !important;
-}
-
-/* Preserve white text ONLY on actual solid accent backgrounds (never selection:bg-* classes on body) */
-html.light .bg-emerald-500 .text-white,
-html.light .bg-emerald-600 .text-white,
-html.light .bg-blue-500 .text-white,
-html.light .bg-blue-600 .text-white,
-html.light .bg-purple-500 .text-white,
-html.light .bg-purple-600 .text-white,
-html.light .bg-rose-500 .text-white,
-html.light .bg-rose-600 .text-white,
+/* Harmonize legacy bright pink/rose accents inside shared screens to Editorial Sage (#365B4D) */
+html.light .bg-rose-600,
 html.light button.bg-rose-600,
-html.light button.bg-emerald-600,
-html.light .bg-rose-600.text-white,
-html.light .bg-emerald-600.text-white {
+html.light a.bg-rose-600 {
+  background-color: #365B4D !important;
   color: #FFFFFF !important;
 }
 
-/* Primary Buttons & Dark Badges in Light Mode */
-html.light button.bg-white,
-html.light a.bg-white,
-html.light button.bg-zinc-100:not(nav button),
-html.light .bg-zinc-900[class*="dark:bg-white"] {
-  background-color: #18181B !important;
+html.light .bg-rose-600:hover,
+html.light button.bg-rose-600:hover,
+html.light a.bg-rose-600:hover {
+  background-color: #29483C !important;
+}
+
+html.light .bg-rose-600 *,
+html.light button.bg-rose-600 *,
+html.light a.bg-rose-600 *,
+html.light .bg-\[\#365B4D\],
+html.light .bg-\[\#365B4D\] *,
+html.light .bg-emerald-600,
+html.light .bg-emerald-600 * {
   color: #FFFFFF !important;
 }
 
-html.light button.bg-white:hover,
-html.light a.bg-white:hover,
-html.light button.bg-zinc-100:not(nav button):hover,
-html.light .bg-zinc-900[class*="dark:bg-white"]:hover {
-  background-color: #27272A !important;
+html.light .text-rose-600,
+html.light .text-rose-700,
+html.light .text-rose-500,
+html.light .text-rose-400,
+html.light .text-rose-300 {
+  color: #365B4D !important;
 }
 
-html.light button.bg-white span,
-html.light button.bg-white svg,
-html.light button.bg-zinc-100:not(nav button) span,
-html.light button.bg-zinc-100:not(nav button) svg,
-html.light .bg-zinc-900[class*="dark:bg-white"] span,
-html.light .bg-zinc-900[class*="dark:bg-white"] svg {
+html.light .bg-rose-50,
+html.light .bg-rose-50\/60,
+html.light .bg-rose-50\/70 {
+  background-color: #E7EDE8 !important;
+}
+
+html.light .border-rose-200,
+html.light .border-rose-300,
+html.light .border-rose-500,
+html.light .border-rose-600 {
+  border-color: #C4D4CA !important;
+}
+
+html.light .bg-rose-600.border-rose-600 {
+  border-color: #365B4D !important;
+}
+
+/* Preserve white text on primary utility buttons */
+html.light button.bg-zinc-900.text-white,
+html.light a.bg-zinc-900.text-white,
+html.light button.bg-white.text-zinc-950:not([class*="dark:bg-"]),
+html.light a.bg-white.text-zinc-950:not([class*="dark:bg-"]) {
+  background-color: #365B4D !important;
   color: #FFFFFF !important;
 }
 
-html.light .bg-white:not(button):not(a):not(.bg-zinc-900) {
-  background-color: #FFFFFF !important;
-  color: #18181B !important;
-}
-
-html.light .bg-white.text-zinc-950 {
-  background-color: #18181B !important;
+html.light button.bg-zinc-900.text-white *,
+html.light button.bg-white.text-zinc-950:not([class*="dark:bg-"]) * {
   color: #FFFFFF !important;
 }
 
-/* Inputs */
+/* Inputs & Selects */
 html.light input:not([type="checkbox"]):not([type="radio"]),
 html.light textarea,
 html.light select {
   background-color: #FFFFFF !important;
-  color: #18181B !important;
-  border-color: #D4D4D8 !important;
+  color: #202522 !important;
+  border-color: #E2E6E1 !important;
 }
 
 html.light input:not([type="checkbox"]):not([type="radio"]):focus,
 html.light textarea:focus,
 html.light select:focus {
-  border-color: #E11D48 !important;
-  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.12) !important;
+  border-color: #365B4D !important;
+  box-shadow: 0 0 0 2px rgba(54, 91, 77, 0.14) !important;
 }
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #A1A1AA !important;
+  color: #68716B !important;
 }

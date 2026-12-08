@@ -1,18 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateAutoShortlistProposal } from '../../../../lib/autoShortlist';
 import { getShortlistProposals, saveShortlistProposal, recordAudit } from '../../../../lib/engagementStore';
+import { requireBrandAgentAccess } from '../../../../lib/agent/authHelper';
 import { BriefModel } from '../../../../lib/models/Brief';
 import { CreatorModel } from '../../../../lib/models/Creator';
 import { INITIAL_BRIEFS, MOCK_CREATORS } from '../../../../data/mockData';
 import { Brief, Creator } from '../../../../types';
 
 export async function GET(req: NextRequest) {
+  const auth = await requireBrandAgentAccess(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const briefId = searchParams.get('briefId') || undefined;
 
+    if (briefId) {
+      let targetBrief: any = await BriefModel.findOne({ id: briefId }).lean().catch(() => null);
+      if (!targetBrief) targetBrief = INITIAL_BRIEFS.find((b) => b.id === briefId) || null;
+      if (targetBrief && targetBrief.brandId && targetBrief.brandId !== auth.user.id) {
+        return NextResponse.json(
+          { success: false, error: { code: 'FORBIDDEN', message: 'You do not have permission to view shortlist proposals for this brief.' } },
+          { status: 403 }
+        );
+      }
+    }
+
     const proposals = await getShortlistProposals(briefId);
-    return NextResponse.json({ success: true, count: proposals.length, proposals });
+    // Filter proposals to those matching the authenticated brand's briefs
+    const allBrandBriefIds = new Set<string>(
+      (await BriefModel.find({ brandId: auth.user.id }, { id: 1 }).lean().catch(() => [])).map((b: any) => b.id)
+    );
+    const owned = proposals.filter((p) => !p.briefId || allBrandBriefIds.has(p.briefId));
+    return NextResponse.json({ success: true, count: owned.length, proposals: owned });
   } catch (err: any) {
     return NextResponse.json({
       success: false,
@@ -22,6 +42,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireBrandAgentAccess(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await req.json();
     let { briefId, brief, maxCandidates } = body;
@@ -38,6 +61,13 @@ export async function POST(req: NextRequest) {
         success: false,
         error: { code: 'VALIDATION_ERROR', message: 'Valid briefId or brief payload is required.' }
       }, { status: 400 });
+    }
+
+    if (brief.brandId && brief.brandId !== auth.user.id) {
+      return NextResponse.json(
+        { success: false, error: { code: 'FORBIDDEN', message: 'Cannot generate shortlist proposals for another brand\'s brief.' } },
+        { status: 403 }
+      );
     }
 
     // Retrieve real platform creators from database
@@ -63,9 +93,9 @@ export async function POST(req: NextRequest) {
 
     await recordAudit(
       'AUTO_SHORTLIST_PROPOSAL_GENERATED',
-      body.actorId || 'agent-auto-shortlist',
-      'Auto-Shortlist Agent',
-      'agent',
+      auth.user.id,
+      auth.user.companyName || auth.user.name,
+      'brand',
       {
         briefId: brief.id,
         briefTitle: brief.title,

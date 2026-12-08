@@ -129,6 +129,13 @@ export interface Brief {
   assignedCreatorId?: string;
   assignedCreatorName?: string;
   visibility?: 'public' | 'private';
+  collabType?: 'paid' | 'barter';
+  barterExchange?: string;
+  deliverableSummary?: string;
+  usageRightsNote?: string;
+  productRequirement?: string;
+  shootType?: string;
+  reelExpectations?: string[];
   title: string;
   rawIdea?: string;
   contentType: string;
@@ -139,6 +146,8 @@ export interface Brief {
   commercialUse: 'Full Buyout' | 'Licensed';
   budget: string;
   deadline: string;
+  campaignTimeline?: string;
+  paymentTimeline?: string;
   description: string;
   requiredSkills?: string[];
   requiredTools: string[];
@@ -146,6 +155,24 @@ export interface Brief {
   status?: 'Open' | 'In Review' | 'In Production' | 'Assigned' | 'Completed';
   createdAt?: string;
   applicantsCount?: number;
+  applicants?: Array<{
+    creatorId: string;
+    creatorName: string;
+    creatorHandle?: string;
+    note?: string;
+    decisionStatus?: 'INTERESTED' | 'ACCEPTED' | 'REJECTED' | 'NEGOTIATION_REQUESTED' | 'MORE_INFO_REQUIRED';
+    quotedRateInr?: number;
+    appliedAt: string;
+  }>;
+  agentRunId?: string;
+  emailedOutreach?: Array<{
+    creatorId?: string;
+    creatorName?: string;
+    recipientEmail?: string;
+    subject?: string;
+    sentAt: string;
+    deliveredVia: 'resend' | 'logged';
+  }>;
   licensingRequirements?: LicensingRequirements;
   targetSpecs?: MediaDeliverySpecs;
 }
@@ -172,7 +199,7 @@ export interface UserAccount {
   geminiApiKey?: string;
 }
 
-export type PageView = 'discovery' | 'profile' | 'brief-builder' | 'briefs-feed' | 'creator-studio' | 'workspace' | 'creator-profile';
+export type PageView = 'discovery' | 'profile' | 'brief-builder' | 'briefs-feed' | 'sent-briefs' | 'campaign-agent' | 'creator-studio' | 'workspace' | 'creator-profile';
 
 // ============================================================================
 // ROUND 2: LICENSING & COMMERCIAL USE SPECIFICATIONS

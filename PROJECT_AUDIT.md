@@ -126,16 +126,22 @@ All API endpoints live under Next.js App Router route handlers and return standa
 
 ---
 
-## 6. Recommended Setup Procedure
+## 6. Final Stabilization Sprint — Before vs. After Readiness Comparison (2026-12-08)
 
-1. Ensure `C:\Windows\System32\WindowsPowerShell\v1.0\` (plus Node.js `18.17+` / `20 LTS` and `npm 9+`) is in Windows `PATH` and restart the IDE/session.
-2. Verify versions: `node -v` and `npm -v`.
-3. Install dependencies: `npm install`.
-4. Configure `.env.local` (copied from `.env.example`, never overwriting an existing file) with `MONGODB_URI`, `NEXT_PUBLIC_APP_URL=http://localhost:3000`, and optional `GROQ_API_KEY` / `GOOGLE_GEMINI_API_KEY`.
-5. Run verification commands:
-   - `npm test`
-   - `npx tsc --noEmit`
-   - `npm run lint`
-   - `npm run build`
-6. Confirm MongoDB connectivity (or verify fallback behavior), obtain approval before running `npm run seed` if existing data is present, and seed the database.
-7. Start the dev server (`npm run dev`), verify `http://localhost:3000`, `/api/health`, `/api/ready`, AI brief/matching/auto-shortlist endpoints, and end-to-end brand/creator workflows.
+| Area | Before Final Sprint | After Final Sprint | Verified Evidence |
+| :--- | :--- | :--- | :--- |
+| **Session Persistence** | In-memory `globalThis.gencraftActiveSessions` map; wiped on restart | MongoDB `SessionModel` (`src/lib/models/Session.ts`) storing SHA-256 `tokenHash` with TTL `expiresAt` & `revokedAt` | Security regression test passes across simulated memory wipe + restart (`npm test`) |
+| **Password Storage** | Single-pass HMAC-SHA256 | Built-in `crypto.scryptSync` (`N=16384, r=8, p=1`, `scrypt$` prefix) + constant-time `timingSafeEqual` + automatic login rehash for legacy accounts | `tests/unit/campaignAgent.test.ts` legacy upgrade test passes |
+| **API Auth & Anti-Impersonation** | `/api/outreach/email`, `/api/briefs/[id]/apply`, and `/api/agent/shortlist` lacked strict caller/role/ownership verification | Strict `401` unauthenticated / `403` role & ownership checks; `apply` derives identity strictly from session and guards `visibility === 'private'` | Regression tests verify `401`/`403` across all endpoints |
+| **Role Integrity** | In-session browser role toggle could drift UI from server session cookie | Removed client-side role switching; `/api/auth/me` syncs authoritative identity & `/api/auth/logout` clears `gencraft_session` cookie | Verified via HTTP `register -> me -> logout -> 401` and `tsc`/`lint` |
+| **Email Execution Policy** | Hardcoded `dryRunEmail: true` in agent routes | Explicit `isLiveAgentEmailEnabled()` policy (`NODE_ENV === 'production' && ENABLE_LIVE_AGENT_EMAIL === 'true' && RESEND_API_KEY`); distinguishes `DRY_RUN_COMPLETED`, `EMAIL_SUBMITTED`, `DELIVERY_FAILED` | `.env.example`, `tools.ts`, `security.ts`, `npm test` |
+| **Live LLM vs. Deterministic Eval** | `eval:agent` passed via deterministic planner with unclosed Mongoose pool | Split into `npm run eval:agent` (`--mode=deterministic`) and `npm run eval:agent:live` (`--mode=live`, `requireLiveLlm: true` blocks/fails if keys absent); clean `mongoose.disconnect()` in `finally` | `eval:agent` exits `0` (`4/4` passed); `eval:agent:live` exits `1` (`[BLOCKED]` without keys) |
+| **Firebase Env Test** | Suite #15.1 failed (`140/141`) when optional `NEXT_PUBLIC_FIREBASE_API_KEY` was unset | Separated optional Firebase SDK check as `SKIPPED` when unconfigured while keeping strict assertion when configured | `npm test`: `147/147 PASSED, 1 SKIPPED (0 FAILED)` |
+| **Production Build & Repo Hygiene** | Unverified `next build`; obsolete zip & legacy Veo/Kling/Sora assistant copy | `npm run build` exits `0` (`27/27` static pages); removed obsolete `.zip` & `SETUP_REPORT.md`; updated `/api/ai/assistant` & `SystemAssistantModal` copy | `npm run build` exit `0`; `tsc --noEmit` & `npm run lint` exit `0` |
+
+### Remaining Limitations & Unblocked Prerequisites for Live Production
+1. **Live Cloud LLM Keys**: `GROQ_API_KEY` and `GOOGLE_GEMINI_API_KEY` are currently unset in `.env.local`; live LLM tool calling is implemented (`orchestrator.ts`) and fail-closed tested (`eval:agent:live`), but end-to-end cloud LLM execution requires valid provider keys.
+2. **External Media Storage**: `/api/upload` writes locally to `public/uploads/`; serverless production hosts require object storage (S3/R2/Firebase Storage).
+3. **Firebase OAuth**: Optional `NEXT_PUBLIC_FIREBASE_API_KEY` is unset locally; native MongoDB email/password auth runs independently.
+4. **External Reply Sync**: On-platform replies (`BriefsFeed` / `/api/briefs/[id]/apply`) trigger automatic agent replanning; external Gmail/Instagram DM webhooks are not integrated.
+5. **Monolithic Root Component**: `src/app/page.tsx` remains a large multi-view client component (documented technical debt).

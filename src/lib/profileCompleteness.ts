@@ -59,7 +59,7 @@ export function calculateProfileCompleteness(creator: Partial<Creator>): Complet
     }
   } else {
     missingSections.push('Specializations & Languages');
-    suggestions.push('Add your primary AI content specialization and supported languages.');
+    suggestions.push('Add your primary Instagram content specialization and supported languages.');
   }
 
   // 4. Tools & Skills (15%)
@@ -69,10 +69,10 @@ export function calculateProfileCompleteness(creator: Partial<Creator>): Complet
     score += 15;
   } else if (toolsCount >= 1 || skillsCount >= 1) {
     score += 8;
-    suggestions.push('Add at least 3 AI generation tools (e.g. Veo, Kling, Midjourney) and technical skills.');
+    suggestions.push('Add at least 3 Instagram formats or editing tools (e.g. Instagram Reels, UGC Video, Premiere Pro) and skills.');
   } else {
-    missingSections.push('Tools & Technical Skills');
-    suggestions.push('List the AI tools and software you use in production.');
+    missingSections.push('Formats & Skills');
+    suggestions.push('List the Instagram formats and editing tools you use in collaborations.');
   }
 
   // 5. Commercial Preferences & Turnaround (15%)

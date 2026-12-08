@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, X, ShieldCheck, Check, ArrowRight, MessageSquare, Briefcase, ChevronRight, Award, Zap, Bot, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Sparkles, X, ShieldCheck, Check, ArrowRight, Instagram, ExternalLink, Briefcase, ChevronRight, Award, Zap, Bot, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Brief, Creator, AutoShortlistProposal } from '../types';
 import { rankCreatorsForBrief, CreatorMatchCalculation } from '../lib/matching';
 
@@ -10,7 +10,7 @@ interface ExplainableMatchModalProps {
   creators: Creator[];
   onSelectCreator: (creator: Creator) => void;
   onHireDirect: (creator: Creator) => void;
-  onOpenChat: (creator: Creator) => void;
+  onOpenChat?: (creator: Creator) => void;
 }
 
 export const ExplainableMatchModal: React.FC<ExplainableMatchModalProps> = ({
@@ -20,7 +20,6 @@ export const ExplainableMatchModal: React.FC<ExplainableMatchModalProps> = ({
   creators,
   onSelectCreator,
   onHireDirect,
-  onOpenChat,
 }) => {
   const [rankedMatches, setRankedMatches] = useState<CreatorMatchCalculation[]>([]);
   const [selectedMatch, setSelectedMatch] = useState<CreatorMatchCalculation | null>(null);
@@ -377,17 +376,16 @@ export const ExplainableMatchModal: React.FC<ExplainableMatchModalProps> = ({
                 </button>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onOpenChat(selectedMatch.creator);
-                      onClose();
-                    }}
-                    className="px-3 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-850 text-zinc-300 text-xs border border-zinc-800 flex items-center gap-1.5"
+                  <a
+                    href={`https://ig.me/m/${encodeURIComponent((selectedMatch.creator.handle || selectedMatch.creator.name.toLowerCase().replace(/\s+/g, '')).replace(/^@/, ''))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Message</span>
-                  </button>
+                    <Instagram className="w-3.5 h-3.5" />
+                    <span>DM on Instagram</span>
+                    <ExternalLink className="w-3 h-3 opacity-80" />
+                  </a>
 
                   <button
                     type="button"

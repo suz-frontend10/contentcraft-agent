@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getShortlistProposals, saveShortlistProposal, recordAudit } from '@/lib/engagementStore';
+import { requireBrandAgentAccess } from '@/lib/agent/authHelper';
+import { BriefModel } from '@/lib/models/Brief';
 import { AutoShortlistProposal } from '@/types';
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const auth = await requireBrandAgentAccess(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const { id } = params;
     const body = await req.json();
@@ -28,6 +33,16 @@ export async function POST(
       }, { status: 404 });
     }
 
+    if (proposal.briefId) {
+      const linkedBrief: any = await BriefModel.findOne({ id: proposal.briefId }).lean().catch(() => null);
+      if (linkedBrief && linkedBrief.brandId && linkedBrief.brandId !== auth.user.id) {
+        return NextResponse.json({
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'You do not have permission to act on this shortlist proposal.' }
+        }, { status: 403 });
+      }
+    }
+
     proposal.status = action;
     proposal.decidedAt = new Date().toISOString();
     if (body.decisionNotes) {
@@ -41,8 +56,8 @@ export async function POST(
 
     await recordAudit(
       `SHORTLIST_PROPOSAL_${action}`,
-      body.actorId || 'brand-user',
-      body.actorName || 'Brand Director',
+      auth.user.id,
+      auth.user.companyName || auth.user.name,
       'brand',
       {
         proposalId: id,

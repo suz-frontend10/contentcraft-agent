@@ -9,30 +9,48 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        canvas: '#FAFAF7',
+        surface: '#FFFFFF',
+        muted: '#F1F3EF',
+        line: '#E2E6E1',
+        ink: {
+          DEFAULT: '#202522',
+          secondary: '#68716B',
+        },
+        brand: {
+          DEFAULT: '#365B4D',
+          hover: '#29483C',
+          subtle: '#E7EDE8',
+        },
+        semantic: {
+          success: '#39734F',
+          warning: '#A66B24',
+          error: '#B54747',
+        },
         dark: {
-          950: '#09090B', // zinc-950 (ultra clean slate)
-          900: '#111114', // dark surface
-          850: '#18181B', // card surface
-          800: '#27272A', // elevated surface
-          700: '#3F3F46', // border
-          600: '#52525B', // subtle
+          950: '#09090B',
+          900: '#111114',
+          850: '#18181B',
+          800: '#27272A',
+          700: '#3F3F46',
+          600: '#52525B',
         },
         accent: {
-          DEFAULT: '#3B82F6', // restrained cobalt/slate blue
-          hover: '#2563EB',
-          subtle: 'rgba(59, 130, 246, 0.1)',
-          border: 'rgba(59, 130, 246, 0.3)',
-        }
+          DEFAULT: '#365B4D',
+          hover: '#29483C',
+          subtle: '#E7EDE8',
+          border: '#C8D6CD',
+        },
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        'subtle': '0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.4)',
-        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08)',
-        'card-hover': '0 10px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.16)',
-      }
+        subtle: '0 1px 2px 0 rgba(32, 37, 34, 0.04)',
+        card: '0 1px 3px 0 rgba(32, 37, 34, 0.05), 0 1px 2px -1px rgba(32, 37, 34, 0.03)',
+        'card-hover': '0 6px 18px -4px rgba(32, 37, 34, 0.08), 0 2px 6px -2px rgba(32, 37, 34, 0.04)',
+      },
     },
   },
   plugins: [],

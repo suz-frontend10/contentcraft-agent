@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Creator, PortfolioItem, UserAccount, PageView, UserRole } from '../../../types';
+import { Creator, PortfolioItem, UserAccount, PageView } from '../../../types';
 import { CreatorProfile } from '../../../components/CreatorProfile';
 import { PortfolioModal } from '../../../components/PortfolioModal';
 import { HireModal } from '../../../components/HireModal';
-import { ChatModal } from '../../../components/ChatModal';
 import { Navbar } from '../../../components/Navbar';
 import { RefreshCw, AlertCircle, ArrowLeft } from 'lucide-react';
 
@@ -25,7 +24,6 @@ export default function PublicCreatorProfilePage() {
   // Modals
   const [selectedPortfolioItem, setSelectedPortfolioItem] = useState<PortfolioItem | null>(null);
   const [hireModalOpen, setHireModalOpen] = useState(false);
-  const [chatModalOpen, setChatModalOpen] = useState(false);
 
   useEffect(() => {
     // Read theme
@@ -121,15 +119,15 @@ export default function PublicCreatorProfilePage() {
         onOpenApiConfig={() => {}}
         onSyncLiveRealPersons={() => {}}
         isSyncing={false}
-        onLogout={() => {
+        onLogout={async () => {
+          try {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+          } catch {}
           try {
             localStorage.removeItem('gencraft_is_authenticated');
             localStorage.removeItem('gencraft_current_user');
           } catch (e) {}
           router.push('/');
-        }}
-        onSwitchRole={(newRole: UserRole) => {
-          if (currentUser) setCurrentUser({ ...currentUser, role: newRole });
         }}
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -146,7 +144,6 @@ export default function PublicCreatorProfilePage() {
           onRequestBriefForCreator={() => {
             router.push(`/?view=brief-builder&creator=${creator.id}`);
           }}
-          onOpenChat={() => setChatModalOpen(true)}
         />
       </main>
 
@@ -175,19 +172,6 @@ export default function PublicCreatorProfilePage() {
           }}
         />
       )}
-
-      {/* Direct Creator Chat Modal */}
-      <ChatModal
-        isOpen={chatModalOpen}
-        onClose={() => setChatModalOpen(false)}
-        targetCreator={creator}
-        creators={[creator]}
-        currentUser={currentUser}
-        onOpenBriefBuilderWithCreator={() => {
-          setChatModalOpen(false);
-          router.push(`/?view=brief-builder&creator=${creator.id}`);
-        }}
-      />
     </div>
   );
 }

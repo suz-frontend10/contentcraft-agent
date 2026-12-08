@@ -101,11 +101,18 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
 
   // Fetch Authoritative Pending Actions for current user & role
   const fetchPendingActions = async () => {
+    if (!currentUser?.id) {
+      setPendingActions([]);
+      setIsActionsLoading(false);
+      return;
+    }
     setIsActionsLoading(true);
     setActionsError(null);
     try {
-      const userId = currentUser?.id || '';
-      const res = await fetch(`/api/workplace/actions?userId=${encodeURIComponent(userId)}&role=${encodeURIComponent(activeRole)}`);
+      const userId = currentUser.id;
+      const res = await fetch(`/api/workplace/actions?userId=${encodeURIComponent(userId)}&role=${encodeURIComponent(activeRole)}`, {
+        credentials: 'include',
+      });
       if (res.ok) {
         const data = await res.json();
         setPendingActions(data.actions || []);
@@ -122,12 +129,18 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
 
   // Load all engagements matching current authenticated participant
   const fetchEngagements = async () => {
+    if (!currentUser?.id) {
+      setEngagements([]);
+      setSelectedEngagement(null);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
-      const url = currentUser?.role === 'creator'
+      const url = currentUser.role === 'creator'
         ? `/api/engagements?creatorId=${encodeURIComponent(currentUser.id)}`
-        : (currentUser?.role === 'brand' ? `/api/engagements?brandId=${encodeURIComponent(currentUser.id)}` : '/api/engagements');
-      const res = await fetch(url);
+        : `/api/engagements?brandId=${encodeURIComponent(currentUser.id)}`;
+      const res = await fetch(url, { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         const engList: EngagementRecord[] = data.engagements || [];
@@ -479,19 +492,16 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Workspace Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E6E1] pb-5">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20">
-              ENGAGEMENT LIFECYCLE WORKSPACE
-            </span>
-            <span className="text-xs text-zinc-500">• Role Mode: <strong className="text-zinc-300 uppercase">{activeRole}</strong></span>
-          </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            {selectedEngagement?.projectTitle || 'Production Engagement'}
+          <p className="text-xs font-medium text-[#365B4D] mb-1">
+            Collaborations
+          </p>
+          <h1 className="text-2xl font-semibold text-[#202522] tracking-tight">
+            {selectedEngagement?.projectTitle || 'Active Collaborations'}
           </h1>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Managing deliverables, immutable draft revisions, licensing verification, and physical file inspection.
+          <p className="text-xs text-[#68716B] mt-0.5">
+            Track campaign deliverables, review drafts, and manage approvals.
           </p>
         </div>
 
@@ -660,10 +670,10 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
                         setUploadModalOpen(true);
                       }
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+                    className="px-3.5 py-2 rounded-lg bg-[#365B4D] hover:bg-[#29483C] text-white font-medium text-xs flex items-center gap-1.5 transition-colors"
                   >
                     <span>{act.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-zinc-950" />
+                    <ArrowRight className="w-3.5 h-3.5 text-white" />
                   </button>
                 </div>
               </div>
@@ -887,36 +897,42 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
       })()}
 
           {/* Section Navigation Tabs: Proposal Review vs Production Workspace */}
-          <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
+          <div className="flex items-center gap-2 border-b border-[#E2E6E1] pb-3">
             <button
               type="button"
               onClick={() => setWorkspaceTab('proposal')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
+              className={`px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors border ${
                 workspaceTab === 'proposal'
-                  ? 'bg-white text-zinc-950 shadow-md'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[#365B4D] text-white border-[#365B4D]'
+                  : 'bg-white text-[#68716B] hover:text-[#202522] border-[#E2E6E1]'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Commission Proposal & Terms</span>
+              <span>Proposal &amp; terms</span>
               {selectedEngagement.status === 'CONTACTED' && (
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setWorkspaceTab('production')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${
+              className={`px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors border ${
                 workspaceTab === 'production'
-                  ? 'bg-white text-zinc-950 shadow-md'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                  ? 'bg-[#365B4D] text-white border-[#365B4D]'
+                  : 'bg-white text-[#68716B] hover:text-[#202522] border-[#E2E6E1]'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Production Deliverables & QA</span>
+              <span>Deliverables &amp; drafts</span>
               {versions.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-zinc-800 text-zinc-300">
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-medium ${
+                    workspaceTab === 'production'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#F1F3EF] text-[#202522]'
+                  }`}
+                >
                   {versions.length}
                 </span>
               )}

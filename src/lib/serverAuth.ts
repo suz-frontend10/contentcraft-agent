@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getSessionUserId, getUserByIdAsync, getUserById } from './userStore';
+import { getSessionUserIdAsync, getUserByIdAsync, getUserById } from './userStore';
 import { UserAccount } from '../types';
 
 /**
@@ -8,10 +8,10 @@ import { UserAccount } from '../types';
  */
 export async function getAuthenticatedUser(req: NextRequest): Promise<UserAccount | null> {
   try {
-    // 1. Check session cookie
+    // 1. Check session cookie (MongoDB-backed hashed session + expiry/revocation check)
     const sessionToken = req.cookies.get('gencraft_session')?.value;
     if (sessionToken) {
-      const sessionUserId = getSessionUserId(sessionToken);
+      const sessionUserId = await getSessionUserIdAsync(sessionToken);
       if (sessionUserId) {
         const user = await getUserByIdAsync(sessionUserId);
         if (user) return user;
@@ -24,17 +24,25 @@ export async function getAuthenticatedUser(req: NextRequest): Promise<UserAccoun
     const authHeader = req.headers.get('authorization');
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const tokenOrId = authHeader.substring(7).trim();
-      const sessionUserId = getSessionUserId(tokenOrId);
-      const targetId = sessionUserId || tokenOrId;
-      const user = await getUserByIdAsync(targetId);
-      if (user) return user;
-      const syncUser = getUserById(targetId);
-      if (syncUser) return syncUser;
+      const sessionUserId = await getSessionUserIdAsync(tokenOrId);
+      if (sessionUserId) {
+        const user = await getUserByIdAsync(sessionUserId);
+        if (user) return user;
+        const syncUser = getUserById(sessionUserId);
+        if (syncUser) return syncUser;
+      }
+      // Allow direct ID Bearer token only in non-production automated tests
+      if (process.env.NODE_ENV !== 'production' && process.env.DISABLE_DEV_HEADER_AUTH !== 'true') {
+        const user = await getUserByIdAsync(tokenOrId);
+        if (user) return user;
+        const syncUser = getUserById(tokenOrId);
+        if (syncUser) return syncUser;
+      }
     }
 
     // 3. Check x-user-id header (strictly restricted to non-production test/proxy context)
     const headerUserId = req.headers.get('x-user-id');
-    if (headerUserId && process.env.NODE_ENV !== 'production') {
+    if (headerUserId && process.env.NODE_ENV !== 'production' && process.env.DISABLE_DEV_HEADER_AUTH !== 'true') {
       const user = await getUserByIdAsync(headerUserId);
       if (user) return user;
       const syncUser = getUserById(headerUserId);

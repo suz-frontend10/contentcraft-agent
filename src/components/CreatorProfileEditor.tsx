@@ -504,18 +504,18 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           )}
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Creator Profile & Portfolio Studio
+              <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
+                Creator Profile &amp; Portfolio
               </h1>
               {creator.isVerified && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-medium text-emerald-400">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-medium text-emerald-400">
                   <ShieldCheck className="w-3 h-3" />
                   Verified
                 </span>
               )}
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Manage your commercial identity, verified tools, and portfolio evidence.
+              Keep your personal information, portfolio items, collaboration preferences, and contact details up to date.
             </p>
           </div>
         </div>
@@ -585,7 +585,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          General & Bio
+          Personal information
         </button>
         <button
           onClick={() => setActiveTab('portfolio')}
@@ -595,7 +595,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <span>Portfolio Studio</span>
+          <span>Content &amp; portfolio</span>
           <span className="px-1.5 py-0.2 rounded text-[10px] bg-zinc-900 border border-zinc-700 text-zinc-300">
             {creator.portfolio.length}
           </span>
@@ -608,7 +608,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          Commercial & Pricing
+          Collaboration preferences
         </button>
       </div>
 
@@ -618,7 +618,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           
           {/* Photos Box */}
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Profile Visuals</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">Profile photos</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Avatar */}
@@ -682,7 +682,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
 
           {/* Core Information */}
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Professional Identity</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">Personal information &amp; contact details</h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -737,6 +737,19 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
               </div>
 
               <div className="sm:col-span-2">
+                <label className="text-xs font-medium text-zinc-300 block mb-1">
+                  Collaboration Contact Email (for direct brand emails if IG DMs are missed)
+                </label>
+                <input
+                  type="email"
+                  value={creator.contactEmail || ''}
+                  onChange={(e) => setCreator({ ...creator, contactEmail: e.target.value })}
+                  placeholder="collabs@yourhandle.com"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-zinc-700"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
                 <label className="text-xs font-medium text-zinc-300 block mb-1">Biography & Creative Direction</label>
                 <textarea 
                   rows={4}
@@ -750,7 +763,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
 
           {/* Languages & Categories */}
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Supported Languages & Target Markets</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">Languages &amp; target markets</h3>
             
             <div className="flex flex-wrap gap-2">
               {COMMON_LANGUAGES.map((lang) => {
@@ -780,8 +793,8 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           {/* Instagram Formats & Editing Stack */}
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Instagram Formats &amp; Production Stack</h3>
-              <span className="text-[11px] text-zinc-500 font-mono">Used for smart creator matching</span>
+              <h3 className="text-sm font-semibold text-zinc-200">Instagram formats &amp; skills</h3>
+              <span className="text-xs text-zinc-500">Helps brands discover your profile</span>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
@@ -1028,7 +1041,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
       {activeTab === 'commercial' && (
         <div className="space-y-6">
           <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Rates & Pricing Model</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">Rates &amp; collaboration preferences</h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

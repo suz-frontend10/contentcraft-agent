@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreatorProfileEditor } from '../../../components/CreatorProfileEditor';
 import { Navbar } from '../../../components/Navbar';
-import { UserAccount, PageView, UserRole } from '../../../types';
+import { UserAccount, PageView } from '../../../types';
 import { RefreshCw, ArrowLeft, AlertCircle } from 'lucide-react';
 
 export default function CreatorProfilePage() {
@@ -103,17 +103,15 @@ export default function CreatorProfilePage() {
         onOpenApiConfig={() => {}}
         onSyncLiveRealPersons={() => {}}
         isSyncing={false}
-        onLogout={() => {
+        onLogout={async () => {
+          try {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+          } catch {}
           try {
             localStorage.removeItem('gencraft_is_authenticated');
             localStorage.removeItem('gencraft_current_user');
           } catch (e) {}
           router.push('/');
-        }}
-        onSwitchRole={(newRole: UserRole) => {
-          if (currentUser) {
-            setCurrentUser({ ...currentUser, role: newRole });
-          }
         }}
         theme={theme}
         onToggleTheme={handleToggleTheme}

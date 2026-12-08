@@ -30,6 +30,7 @@ import { runCreatorProfilePortfolioTests } from './unit/creatorProfilePortfolio.
 import { runMLIntelligenceTests } from './unit/mlIntelligence.test';
 import { runWorkplaceActionsTests } from './unit/workplaceActions.test';
 import { runFirebaseBriefAssignmentTests } from './unit/firebaseBriefAssignment.test';
+import { runCampaignAgentTests } from './unit/campaignAgent.test';
 
 async function main() {
   console.log('================================================================');
@@ -38,6 +39,7 @@ async function main() {
 
   let totalTests = 0;
   let passedTests = 0;
+  let skippedTests = 0;
   let failedTests = 0;
 
   // 1. Natural-Language Search & Semantic Matching Unit Tests (Priority 4)
@@ -253,6 +255,31 @@ async function main() {
   try {
     const fbRes = await runFirebaseBriefAssignmentTests();
     for (const t of fbRes.tests) {
+      if (t.skipped) {
+        skippedTests++;
+        console.log(`  ⏭️  [SKIP] ${t.name}: ${t.details}`);
+      } else {
+        totalTests++;
+        if (t.pass) {
+          passedTests++;
+          console.log(`  ✅ [PASS] ${t.name}`);
+        } else {
+          failedTests++;
+          console.error(`  ❌ [FAIL] ${t.name}: ${t.details}`);
+        }
+      }
+    }
+  } catch (err: any) {
+    totalTests++;
+    failedTests++;
+    console.error(`  ❌ [FAIL] Firebase Brief Assignment Suite: ${err.message}`);
+  }
+
+  // 16. Agentic AI Campaign Orchestrator, Security, Approval & Adaptive Replanning Tests
+  console.log('\n--- 16. CAMPAIGN AGENT ORCHESTRATION, APPROVAL & REPLANNING TESTS ---');
+  try {
+    const agentRes = await runCampaignAgentTests();
+    for (const t of agentRes.tests) {
       totalTests++;
       if (t.pass) {
         passedTests++;
@@ -265,11 +292,11 @@ async function main() {
   } catch (err: any) {
     totalTests++;
     failedTests++;
-    console.error(`  ❌ [FAIL] Firebase Brief Assignment Suite: ${err.message}`);
+    console.error(`  ❌ [FAIL] Campaign Agent Suite: ${err.message}`);
   }
 
   console.log('\n================================================================');
-  console.log(`📊 MASTER TEST RESULTS: ${passedTests}/${totalTests} PASSED (${failedTests} FAILED)`);
+  console.log(`📊 MASTER TEST RESULTS: ${passedTests}/${totalTests} PASSED, ${skippedTests} SKIPPED (${failedTests} FAILED)`);
   console.log('================================================================');
 
   if (failedTests > 0) {

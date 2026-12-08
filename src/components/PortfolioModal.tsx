@@ -125,55 +125,72 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
           <div className="lg:col-span-7 bg-zinc-950 flex flex-col items-center justify-center p-6 relative group select-none">
             
             <div className="relative w-full max-h-[460px] flex items-center justify-center rounded-xl overflow-hidden bg-zinc-950 border border-zinc-850">
-              <img
-                src={item.mediaUrl}
-                alt={item.title}
-                className="max-h-[460px] w-auto max-w-full object-contain"
-              />
+              {item.type === 'video' &&
+              (/\.(mp4|webm|mov)(\?|$)/i.test(item.mediaUrl || '') ||
+                item.mediaUrl?.startsWith('data:video/')) ? (
+                <video
+                  src={item.mediaUrl}
+                  poster={item.thumbnail}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[460px] w-auto max-w-full rounded-lg"
+                />
+              ) : (
+                <>
+                  <img
+                    src={item.mediaUrl}
+                    alt={item.title}
+                    className={`max-h-[460px] w-auto max-w-full object-contain transition-transform duration-[6000ms] ease-out ${
+                      isPlaying ? 'scale-110' : 'scale-100'
+                    }`}
+                  />
 
-              {/* Video Playback Simulator Overlay */}
-              {item.type === 'video' && (
-                <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none group-hover:opacity-100 transition-opacity">
-                  <div className="flex items-center justify-between text-white text-xs">
-                    <span className="bg-zinc-900/90 border border-zinc-750 px-2 py-0.5 rounded font-mono text-[10px] text-zinc-300">
-                      4K UHD • 60 FPS
-                    </span>
-                    <span className="bg-zinc-800 px-2 py-0.5 rounded text-[10px] text-zinc-200 border border-zinc-750 flex items-center gap-1">
-                      <span>Instagram Reel</span>
-                    </span>
-                  </div>
-
-                  {/* Play / Pause Button in Center */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-auto">
-                    <button
-                      onClick={() => setIsPlaying(!isPlaying)}
-                      className="w-14 h-14 rounded-full bg-white/90 hover:bg-white text-zinc-950 flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95"
-                    >
-                      {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5 fill-zinc-950" />}
-                    </button>
-                  </div>
-
-                  {/* Video Control Bar */}
-                  <div className="pointer-events-auto space-y-1.5">
-                    <div className="w-full bg-zinc-700/60 h-1 rounded-full overflow-hidden cursor-pointer">
-                      <div className={`h-full bg-white rounded-full transition-all duration-300 ${isPlaying ? 'w-2/3' : 'w-1/4'}`} />
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-zinc-300">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => setIsPlaying(!isPlaying)} className="hover:text-white">
-                          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                        </button>
-                        <span>{isPlaying ? '0:18' : '0:00'} / {item.duration || '0:30'}</span>
+                  {/* Video Playback Simulator Overlay */}
+                  {item.type === 'video' && (
+                    <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-between text-white text-xs">
+                        <span className="bg-zinc-900/90 border border-zinc-750 px-2 py-0.5 rounded font-mono text-[10px] text-zinc-300">
+                          4K UHD • 60 FPS
+                        </span>
+                        <span className="bg-zinc-800 px-2 py-0.5 rounded text-[10px] text-zinc-200 border border-zinc-750 flex items-center gap-1">
+                          <span>Instagram Reel Preview</span>
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => setIsMuted(!isMuted)} className="hover:text-white">
-                          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+
+                      {/* Play / Pause Button in Center */}
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-auto">
+                        <button
+                          onClick={() => setIsPlaying(!isPlaying)}
+                          className="w-14 h-14 rounded-full bg-white/90 hover:bg-white text-zinc-950 flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95"
+                        >
+                          {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5 fill-zinc-950" />}
                         </button>
-                        <span className="font-mono text-[10px] text-zinc-400">Master Pass</span>
+                      </div>
+
+                      {/* Video Control Bar */}
+                      <div className="pointer-events-auto space-y-1.5">
+                        <div className="w-full bg-zinc-700/60 h-1 rounded-full overflow-hidden cursor-pointer">
+                          <div className={`h-full bg-white rounded-full transition-all duration-300 ${isPlaying ? 'w-2/3' : 'w-1/4'}`} />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-zinc-300">
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => setIsPlaying(!isPlaying)} className="hover:text-white">
+                              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                            </button>
+                            <span>{isPlaying ? '0:18' : '0:00'} / {item.duration || '0:30'}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => setIsMuted(!isMuted)} className="hover:text-white">
+                              {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                            </button>
+                            <span className="font-mono text-[10px] text-zinc-400">Master Pass</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+                  )}
+                </>
               )}
 
               {/* Audio Visualizer Simulator */}
