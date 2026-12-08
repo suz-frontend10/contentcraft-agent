@@ -20,14 +20,11 @@ interface NavbarProps {
   onOpenSavedModal: () => void;
   currentUser: UserAccount | null;
   onOpenAuthModal: () => void;
-  onOpenApiConfig?: () => void;
-  onSyncLiveRealPersons: () => void;
+  onRefreshCreators: () => void;
   isSyncing: boolean;
   onLogout: () => void;
   theme?: 'dark' | 'light';
   onToggleTheme?: () => void;
-  onOpenChat?: () => void;
-  onOpenSystemAssistant?: () => void;
   creatorFeedTab?: 'all' | 'applied';
   onSelectCreatorFeedTab?: (tab: 'all' | 'applied') => void;
 }
@@ -41,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSavedModal,
   currentUser,
   onOpenAuthModal,
-  onSyncLiveRealPersons,
+  onRefreshCreators,
   isSyncing,
   onLogout,
   creatorFeedTab = 'all',
@@ -180,11 +177,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             {!isCreator && (
               <button
                 type="button"
-                onClick={onSyncLiveRealPersons}
+                onClick={onRefreshCreators}
                 disabled={isSyncing}
                 className="p-2 rounded-lg text-[#68716B] hover:text-[#202522] hover:bg-[#F1F3EF] border border-[#E2E6E1] transition-colors disabled:opacity-50"
-                title="Refresh creator directory"
-                aria-label="Refresh creator directory"
+                title="Refresh Creators"
+                aria-label="Refresh Creators"
               >
                 <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[#365B4D]' : ''}`} />
               </button>

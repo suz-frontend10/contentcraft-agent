@@ -105,7 +105,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         handle: `@${(fbUser.displayName || 'user').toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
         companyName: selectedRole === 'brand' ? (companyName || 'Brand Studio') : undefined,
         specialization: selectedRole === 'creator' ? specialization : undefined,
-        isVerified: true,
+        isVerified: false,
       };
 
       try {
@@ -163,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         role: selectedRole,
         avatar: selectedAvatar,
         handle: `@${loginEmail.split('@')[0]}`,
-        isVerified: true,
+        isVerified: false,
       };
 
       onLoginSuccess(userAcc);
@@ -235,7 +235,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         tools: selectedRole === 'creator' ? tools : undefined,
         hourlyRate: selectedRole === 'creator' ? Number(hourlyRate) : undefined,
         location,
-        isVerified: true,
+        isVerified: false,
       };
 
       let newCreatorData: Creator | undefined = undefined;
@@ -252,17 +252,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           location,
           skills: ['Instagram Reels', 'Storytelling', 'Brand UGC', 'Product Styling'],
           tools,
-          hourlyRate: Number(hourlyRate),
-          isVerified: true,
-          verifiedDetails: {
-            certifiedPipeline: 'Verified Instagram Creator Tier-1',
-            auditDate: 'Today',
-            safetyScore: 99.8,
-            commercialRightsGuaranteed: true,
-          },
-          rating: 5.0,
-          reviewCount: 1,
-          completedProjects: 1,
+          hourlyRate: Number(hourlyRate) || 0,
+          isVerified: false,
+          rating: 0,
+          reviewCount: 0,
+          completedProjects: 0,
           avgTurnaround: '48 Hours',
           availableNow: true,
           portfolio: [],

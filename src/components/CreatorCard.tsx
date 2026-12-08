@@ -133,7 +133,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             <span className="text-zinc-900 dark:text-white font-bold">
               Followers:{' '}
               <span className="text-zinc-800 dark:text-zinc-100">
-                {creator.followersCount || 'Verified'}
+                {creator.followersCount || 'Not declared'}
               </span>
             </span>
           </li>

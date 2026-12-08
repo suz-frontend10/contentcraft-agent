@@ -6,6 +6,7 @@ import {
   recordAudit
 } from '@/lib/engagementStore';
 import { inspectBinaryBuffer, runDeliveryCheck } from '@/lib/deliveryCheck';
+import { getAuthenticatedUser, isEngagementParticipant } from '@/lib/serverAuth';
 import { BriefModel } from '@/lib/models/Brief';
 import { INITIAL_BRIEFS } from '@/data/mockData';
 import { Brief } from '@/types';
@@ -15,7 +16,29 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'UNAUTHORIZED', message: 'Authentication required to inspect delivery checks.' }
+      }, { status: 401 });
+    }
+
     const { id } = params;
+    const engagement = await getEngagementById(id);
+    if (!engagement) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: `Engagement with ID "${id}" was not found.` }
+      }, { status: 404 });
+    }
+    if (!isEngagementParticipant(user, engagement)) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Forbidden: You are not an authorized participant in this engagement.' }
+      }, { status: 403 });
+    }
+
     const { searchParams } = new URL(req.url);
     const versionId = searchParams.get('versionId') || undefined;
 
@@ -34,8 +57,22 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'UNAUTHORIZED', message: 'Authentication required to execute delivery checks.' }
+      }, { status: 401 });
+    }
+
     const { id } = params;
     const body = await req.json();
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid delivery check request body.' }
+      }, { status: 400 });
+    }
 
     const engagement = await getEngagementById(id);
     if (!engagement) {
@@ -43,6 +80,12 @@ export async function POST(
         success: false,
         error: { code: 'NOT_FOUND', message: `Engagement with ID "${id}" was not found.` }
       }, { status: 404 });
+    }
+    if (!isEngagementParticipant(user, engagement)) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Forbidden: You are not an authorized participant in this engagement.' }
+      }, { status: 403 });
     }
 
     let brief: any = null;
@@ -88,9 +131,9 @@ export async function POST(
 
     await recordAudit(
       'DELIVERY_CHECK_EXECUTED',
-      body.actorId || 'system',
-      body.actorName || 'Delivery Check Engine',
-      'system',
+      user.id,
+      user.name,
+      user.role === 'brand' ? 'brand' : 'creator',
       {
         versionId,
         overallStatus: checkResult.overallStatus,

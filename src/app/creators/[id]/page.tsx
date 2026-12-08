@@ -116,8 +116,7 @@ export default function PublicCreatorProfilePage() {
         onOpenSavedModal={() => router.push('/')}
         currentUser={currentUser}
         onOpenAuthModal={() => router.push('/')}
-        onOpenApiConfig={() => {}}
-        onSyncLiveRealPersons={() => {}}
+        onRefreshCreators={() => {}}
         isSyncing={false}
         onLogout={async () => {
           try {

@@ -12,10 +12,6 @@ import { PortfolioModal } from '../components/PortfolioModal';
 import { HireModal } from '../components/HireModal';
 import { SavedModal } from '../components/SavedModal';
 import { AuthModal } from '../components/AuthModal';
-import { AuthGate } from '../components/AuthGate';
-import { SystemAssistantModal } from '../components/SystemAssistantModal';
-import { ApiConfigModal } from '../components/ApiConfigModal';
-import { ExplainableMatchModal } from '../components/ExplainableMatchModal';
 import { EngagementWorkspace } from '../components/EngagementWorkspace';
 import { CreatorProfileEditor } from '../components/CreatorProfileEditor';
 import { FadeInSection } from '../components/FadeInSection';
@@ -30,6 +26,12 @@ import {
 import { Creator, Brief, PortfolioItem, PageView, UserAccount, UserRole } from '../types';
 import { signOutAuthUser, subscribeToAuthState, fetchUserProfile } from '../lib/auth';
 import { searchCreators, SearchResult } from '../lib/search';
+import {
+  SECTOR_OPTIONS,
+  LOCALITY_OPTIONS,
+  LANGUAGE_OPTIONS,
+  filterPriorityCreators,
+} from '../lib/directoryFilters';
 import { 
   Search, 
   Filter, 
@@ -53,46 +55,10 @@ import {
   UserCheck,
   Camera,
   Instagram,
-  Volume2,
   MapPin,
   Globe,
   Briefcase
 } from 'lucide-react';
-
-const SECTOR_OPTIONS = [
-  { label: 'All Sectors', tokens: [] as string[] },
-  { label: 'Automotive & Tech', tokens: ['automotive', 'tech', 'gadgets', 'electronics'] },
-  { label: 'Beauty & Skincare', tokens: ['beauty', 'skincare', 'cosmetics', 'botanicals'] },
-  { label: 'Fashion & Luxury', tokens: ['fashion', 'couture', 'watches', 'luxury', 'interiors'] },
-  { label: 'Travel & Hospitality', tokens: ['travel', 'hospitality', 'architecture'] },
-  { label: 'Food, Beverage & Fitness', tokens: ['food', 'beverage', 'fitness', 'wellness'] },
-  { label: 'Lifestyle, Gaming & Art', tokens: ['lifestyle', 'gaming', 'art'] },
-  { label: 'Audio & Podcasts', tokens: ['audio', 'podcast', 'voiceover', 'regional'] },
-  { label: 'Apps & UGC', tokens: ['apps', 'fintech', 'ugc'] },
-];
-
-const LOCALITY_OPTIONS = [
-  { label: 'All States & Localities', tokens: [] as string[] },
-  { label: 'Karnataka (Bengaluru)', tokens: ['karnataka', 'bengaluru', 'bangalore'] },
-  { label: 'Telangana (Hyderabad)', tokens: ['telangana', 'hyderabad'] },
-  { label: 'Delhi NCR (New Delhi & Gurugram)', tokens: ['delhi', 'gurugram', 'ncr'] },
-  { label: 'Maharashtra (Mumbai)', tokens: ['maharashtra', 'mumbai'] },
-  { label: 'Tamil Nadu (Chennai)', tokens: ['tamil nadu', 'chennai'] },
-  { label: 'Kerala (Kochi)', tokens: ['kerala', 'kochi'] },
-  { label: 'Chandigarh & Punjab', tokens: ['chandigarh', 'punjab'] },
-];
-
-const LANGUAGE_OPTIONS = [
-  'All Languages',
-  'English',
-  'Hindi',
-  'Tamil',
-  'Telugu',
-  'Kannada',
-  'Malayalam',
-  'Marathi',
-  'Punjabi',
-];
 
 export default function Home() {
   // Navigation / View State
@@ -108,12 +74,10 @@ export default function Home() {
   // Authentication Gate State (Website starts from login page first)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [authLoaded, setAuthLoaded] = useState<boolean>(false);
-  const [voiceBanner, setVoiceBanner] = useState<string | null>(null);
 
   // Auth & User State (strictly determined by login session)
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [apiConfigModalOpen, setApiConfigModalOpen] = useState(false);
   const [groqKey, setGroqKey] = useState<string>('');
   const [geminiKey, setGeminiKey] = useState<string>('');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -122,9 +86,6 @@ export default function Home() {
   const [isGuestExploring, setIsGuestExploring] = useState(false);
   const [authModalInitialMode, setAuthModalInitialMode] = useState<'login' | 'signup' | 'reset'>('signup');
   const [authModalInitialRole, setAuthModalInitialRole] = useState<UserRole>('creator');
-
-  // Camera Symbol AI System Assistant State (Gemini powered)
-  const [systemAssistantOpen, setSystemAssistantOpen] = useState(false);
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState('');
@@ -414,28 +375,25 @@ export default function Home() {
     showToast('Signed out of GenCraft.');
   };
 
-  // Live Sync Real Person Creators from /api/live-sync
-  const handleSyncLiveRealPersons = async () => {
+  // Refresh Creator Directory from /api/creators
+  const handleRefreshCreators = async () => {
     setIsSyncing(true);
-    showToast('Refreshing Instagram creator directory...');
-
     try {
-      const res = await fetch('/api/live-sync');
+      const res = await fetch('/api/creators');
       if (res.ok) {
         const data = await res.json();
         if (data.creators && Array.isArray(data.creators)) {
-          setCreators(prev => {
-            const existingIds = new Set(prev.map(c => c.id));
-            const existingNames = new Set(prev.map(c => c.name.trim().toLowerCase()));
-            const newOnly = data.creators.filter((c: Creator) => !existingIds.has(c.id) && !existingNames.has(c.name.trim().toLowerCase()));
-            return [...newOnly, ...prev];
-          });
-          showToast(`Synced ${data.creators.length} Instagram creators into the directory.`);
+          setCreators(data.creators);
+          showToast(`Refreshed ${data.creators.length} creators from directory.`);
+        } else {
+          showToast('Creator directory is up to date.');
         }
+      } else {
+        showToast('Could not refresh creator directory.');
       }
     } catch (err) {
-      console.error('Error syncing creators:', err);
-      showToast('Directory refresh completed.');
+      console.error('Error refreshing creators:', err);
+      showToast('Could not refresh creator directory.');
     } finally {
       setIsSyncing(false);
     }
@@ -519,40 +477,10 @@ export default function Home() {
 
   // Apply priority-ordered filters: 1. Sector -> 2. State / Locality -> 3. Language
   const priorityFilteredResults = useMemo(() => {
-    const sectorObj = SECTOR_OPTIONS.find((s) => s.label === selectedSector);
-    const localityObj = LOCALITY_OPTIONS.find((l) => l.label === selectedLocality);
-
-    return searchResults.filter(({ creator }) => {
-      // 1. Sector filter (Primary)
-      if (selectedSector !== 'All Sectors' && sectorObj && sectorObj.tokens.length > 0) {
-        const sectorHaystack = `${creator.niche || ''} ${creator.specialization || ''} ${creator.bio || ''} ${(creator.skills || []).join(' ')}`.toLowerCase();
-        const matchesSector = sectorObj.tokens.some((tok) => sectorHaystack.includes(tok));
-        if (!matchesSector) return false;
-      }
-
-      // 2. State / Locality filter (Secondary)
-      if (selectedLocality !== 'All States & Localities') {
-        const locHaystack = (creator.location || '').toLowerCase();
-        if (localityObj && localityObj.tokens.length > 0) {
-          const matchesLoc = localityObj.tokens.some((tok) => locHaystack.includes(tok));
-          if (!matchesLoc) return false;
-        } else if (!locHaystack.includes(selectedLocality.toLowerCase())) {
-          return false;
-        }
-      }
-
-      // 3. Language filter (Tertiary)
-      if (selectedLanguage !== 'All Languages') {
-        const langLower = selectedLanguage.toLowerCase();
-        const declaredLangs = (creator.languages || []).map((l) => l.toLowerCase());
-        const skillsAndBio = `${(creator.skills || []).join(' ')} ${creator.bio || ''}`.toLowerCase();
-        const matchesLang =
-          declaredLangs.some((l) => l === langLower || l.includes(langLower)) ||
-          skillsAndBio.includes(langLower);
-        if (!matchesLang) return false;
-      }
-
-      return true;
+    return filterPriorityCreators(searchResults, {
+      selectedSector,
+      selectedLocality,
+      selectedLanguage,
     });
   }, [searchResults, selectedSector, selectedLocality, selectedLanguage]);
 
@@ -651,17 +579,6 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAF7] dark:bg-zinc-950 text-[#202522] dark:text-zinc-100 selection:bg-[#365B4D] selection:text-white relative">
 
-      {/* Fluent AI Voice Greeting Banner Alert */}
-      {voiceBanner && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900/95 border border-emerald-500/60 shadow-2xl backdrop-blur-md flex items-center gap-3 animate-fade-in text-xs text-white">
-          <div className="flex items-center gap-1.5 text-emerald-400">
-            <Volume2 className="w-4 h-4 animate-pulse" />
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          </div>
-          <span className="font-medium text-emerald-300">{voiceBanner}</span>
-        </div>
-      )}
-
       {/* Main Top Navigation */}
       <Navbar
         currentView={currentView}
@@ -696,8 +613,7 @@ export default function Home() {
         onOpenSavedModal={() => setSavedModalOpen(true)}
         currentUser={currentUser}
         onOpenAuthModal={() => setAuthModalOpen(true)}
-        onOpenApiConfig={() => {}}
-        onSyncLiveRealPersons={handleSyncLiveRealPersons}
+        onRefreshCreators={handleRefreshCreators}
         isSyncing={isSyncing}
         onLogout={handleLogout}
         theme={theme}
@@ -1233,7 +1149,6 @@ export default function Home() {
               groqKey={groqKey}
               geminiKey={geminiKey}
               currentUser={currentUser}
-              onOpenApiConfig={currentUser?.role === 'brand' ? () => setApiConfigModalOpen(true) : undefined}
             />
           </FadeInSection>
         )}

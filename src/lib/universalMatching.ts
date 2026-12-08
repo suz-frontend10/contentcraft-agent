@@ -693,7 +693,7 @@ export function executeUniversalBriefMatching(
     suggestions.push(`Broaden audio requirements to allow bilingual voiceover dubbing.`);
   }
   if (criteria.tools.length > 0) {
-    suggestions.push(`Allow alternative generative video tools such as Veo, Kling, or Sora.`);
+    suggestions.push(`Allow alternative Instagram content formats such as Reels, Stories, Carousels, or UGC Video.`);
   }
   if (suggestions.length === 0) {
     suggestions.push('Broaden deliverable timeline to allow specialized pipeline calibration.');

@@ -72,8 +72,8 @@ export async function runBackendReliabilityTests(): Promise<void> {
     if (!result.success || !result.brief || !result.brief.title) {
       throw new Error('Test 3 Failed: AI provider fallback returned invalid structure.');
     }
-    if (result.provider !== 'gencraft-neural-engine') {
-      throw new Error(`Test 3 Failed: Expected provider "gencraft-neural-engine", got "${result.provider}"`);
+    if (result.provider !== 'deterministic-template-engine') {
+      throw new Error(`Test 3 Failed: Expected provider "deterministic-template-engine", got "${result.provider}"`);
     }
     console.log(`  ✅ [PASS] AI Provider Resilience: Graceful synthesis via "${result.provider}" with title "${result.brief.title}".`);
   }

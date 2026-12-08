@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Creator, PortfolioItem, UserAccount } from '../types';
 import { calculateProfileCompleteness, CompletenessReport } from '../lib/profileCompleteness';
 import { 
@@ -106,7 +106,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
   };
 
   // 1. Fetch Profile Data from API
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/creators/profile');
@@ -117,7 +117,7 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           setCompleteness(data.completeness || calculateProfileCompleteness(data.creator));
         }
       } else {
-        // Fallback to local user account data
+        // Fallback to local user account data without inventing verification or metrics
         const fallbackCreator: Creator = {
           id: currentUser.id,
           name: currentUser.name,
@@ -125,22 +125,21 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
           headline: 'Instagram Content Creator & Visual Storyteller',
           avatar: currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
           specialization: currentUser.specialization || 'Instagram Reels & UGC Creator',
-          categories: ['Skincare & Beauty', 'Automotive & Speed'],
-          bio: currentUser.bio || 'Instagram creator crafting high-retention Reels, Carousels, and brand partnerships.',
+          categories: ['Skincare & Beauty'],
+          bio: currentUser.bio || 'Instagram creator crafting Reels, Carousels, and brand partnerships.',
           location: currentUser.location || 'Bengaluru, India',
-          languages: ['English', 'Telugu'],
+          languages: ['English'],
           skills: currentUser.skills || ['Instagram Reels', 'UGC Video', 'Storytelling'],
           tools: currentUser.tools || ['Instagram Reels', 'Instagram Stories', 'CapCut Pro'],
-          hourlyRate: currentUser.hourlyRate || 12000,
-          projectRate: 45000,
+          hourlyRate: currentUser.hourlyRate || 0,
           pricingModel: 'Hourly / Milestone',
-          avgTurnaround: '48 Hours',
+          avgTurnaround: 'Not specified',
           availableNow: true,
-          isVerified: currentUser.isVerified ?? true,
-          rating: 5.0,
-          reviewCount: 3,
-          completedProjects: 8,
-          commercialUse: 'Full Buyout',
+          isVerified: currentUser.isVerified ?? false,
+          rating: 0,
+          reviewCount: 0,
+          completedProjects: 0,
+          commercialUse: 'Licensed',
           portfolio: [],
         };
         setCreator(fallbackCreator);
@@ -152,11 +151,11 @@ export const CreatorProfileEditor: React.FC<CreatorProfileEditorProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser]);
 
   useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [fetchProfile]);
 
   // 2. Save Profile Changes
   const handleSaveProfile = async () => {

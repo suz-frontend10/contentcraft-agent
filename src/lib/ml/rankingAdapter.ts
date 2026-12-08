@@ -7,7 +7,7 @@ import {
 } from '../universalMatching';
 import { generateLocalDenseEmbedding, cosineSimilarity } from './embeddings';
 import { predictCampaignOutcomes } from './outcomePrediction';
-import { getCreatorEventStats } from './eventTracking';
+import { getBatchCreatorEventStats } from './eventTracking';
 import { applyDiversityAndPersonalization, BrandProfileContext, PersonalizedMatchResult } from './personalization';
 
 export const RANKING_ENGINE_VERSION = 'gencraft-canonical-hybrid-v2.2';
@@ -98,8 +98,11 @@ export async function executeHybridMLMatching(
     };
   }
 
-  // 2. Generate Dense Semantic Embedding for Query Brief
+  // 2. Generate Dense Semantic Embedding for Query Brief & Batch Telemetry (1 query instead of 2N)
   const queryVector = generateLocalDenseEmbedding(rawQuery);
+  const batchStatsMap = await getBatchCreatorEventStats(
+    baselineRun.matches.map((m) => m.creator.id)
+  );
 
   // 3. Compute Canonical Hybrid Features for each candidate
   const candidates: HybridRankedCandidate[] = [];
@@ -114,13 +117,30 @@ export async function executeHybridMLMatching(
     const semanticNormalized = Math.max(0, Math.min(1, (rawSim + 1) / 2));
     const semanticScore = Math.round(semanticNormalized * 100);
 
-    // Historical outcome signals
-    const predictions = await predictCampaignOutcomes(creator, {
-      budget: baselineRun.extractedCriteria.budgetMax,
-      deadlineDays: baselineRun.extractedCriteria.deadlineDays,
-    });
+    // Historical outcome signals (reusing batched stats with 0 extra DB calls)
+    const stats = batchStatsMap.get(creator.id) || {
+      impressions: 0,
+      views: 0,
+      shortlists: 0,
+      invitations: 0,
+      acceptances: 0,
+      declines: 0,
+      deliveriesApproved: 0,
+      deliveriesRejected: 0,
+      acceptanceRate: 0,
+      deliveryPassRate: 1.0,
+      telemetrySource: 'memory_buffer' as const,
+    };
 
-    const stats = await getCreatorEventStats(creator.id);
+    const predictions = await predictCampaignOutcomes(
+      creator,
+      {
+        budget: baselineRun.extractedCriteria.budgetMax,
+        deadlineDays: baselineRun.extractedCriteria.deadlineDays,
+      },
+      stats
+    );
+
     const totalImpressions = stats.impressions || 0;
     const conversionSignal = totalImpressions >= 5
       ? Math.min(100, Math.round((stats.acceptances / Math.max(1, stats.invitations)) * 100))

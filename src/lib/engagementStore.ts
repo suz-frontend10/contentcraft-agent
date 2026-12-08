@@ -119,7 +119,7 @@ const v1Version: DeliverableVersion = {
   uploaderId: 'creator-1',
   uploaderName: 'Karthik Subramanian',
   submittedAt: new Date(Date.now() - 3600 * 1000 * 12).toISOString(),
-  generationNotes: 'Generated initial rough cut in Flux.1 + Veo. Extended drift sequence for brand review.',
+  generationNotes: 'Uploaded initial rough cut edited in Premiere Pro + Lightroom for brand review.',
   status: 'REVISION_REQUESTED',
 };
 versionsMemory.set(v1Id, v1Version);
@@ -252,7 +252,7 @@ const v2Version: DeliverableVersion = {
   uploaderId: 'creator-1',
   uploaderName: 'Karthik Subramanian',
   submittedAt: new Date(Date.now() - 3600 * 1000 * 4).toISOString(),
-  generationNotes: 'Tightened pacing in Kling to 15.0s flat; accelerated holographic reveal and enhanced neon reflections.',
+  generationNotes: 'Tightened pacing in CapCut Pro to 15.0s flat; accelerated product reveal and color balance.',
   status: 'UNDER_REVIEW',
   latestCheckResult: v2Check,
 };

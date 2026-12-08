@@ -173,7 +173,7 @@ export const EVALUATION_BENCHMARK_SUITE: EvaluationQueryCase[] = [
     query: 'B2B enterprise SaaS cloud security commercial. 16:9 widescreen format, high-tech abstract data streams, motion design in Veo or Kling.',
     category: 'Enterprise SaaS',
     groundTruthRelevance: {
-      'creator-1': 3, // Karthik Subramanian (Certified Veo/Kling commercial director)
+      'creator-1': 3, // Karthik Subramanian (Verified Instagram Reels/Tech commercial creator)
       'creator-4': 2, // Rohan Sharma (3D/VFX photorealism)
       'creator-3': 0,
     },

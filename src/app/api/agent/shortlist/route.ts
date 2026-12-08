@@ -3,8 +3,8 @@ import { generateAutoShortlistProposal } from '../../../../lib/autoShortlist';
 import { getShortlistProposals, saveShortlistProposal, recordAudit } from '../../../../lib/engagementStore';
 import { requireBrandAgentAccess } from '../../../../lib/agent/authHelper';
 import { BriefModel } from '../../../../lib/models/Brief';
-import { CreatorModel } from '../../../../lib/models/Creator';
-import { INITIAL_BRIEFS, MOCK_CREATORS } from '../../../../data/mockData';
+import { INITIAL_BRIEFS } from '../../../../data/mockData';
+import { getAllCreators } from '../../../../lib/repositories/creatorRepository';
 import { Brief, Creator } from '../../../../types';
 
 export async function GET(req: NextRequest) {
@@ -70,18 +70,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Retrieve real platform creators from database
-    let creators: Creator[] = [];
-    try {
-      const dbCreators = await CreatorModel.find({}).lean();
-      if (dbCreators && dbCreators.length > 0) {
-        creators = dbCreators as any[];
-      }
-    } catch (e) {}
-
-    if (creators.length === 0) {
-      creators = MOCK_CREATORS;
-    }
+    // Retrieve real platform creators from shared repository
+    const creators: Creator[] = await getAllCreators();
 
     const proposal = generateAutoShortlistProposal({
       brief: brief as Brief,

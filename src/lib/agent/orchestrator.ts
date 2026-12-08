@@ -3,8 +3,16 @@ import {
   ApprovalProposal,
   CampaignRequirements,
 } from '../../types/agent';
+import {
+  LlmToolDeclaration,
+  LlmToolCall,
+  resolveAvailableAdapters,
+} from '../ai/adapters';
 import { Creator } from '../../types';
-import { extractCampaignRequirements, buildClarificationPrompts } from './requirements';
+import {
+  extractCampaignRequirements,
+  buildClarificationPrompts,
+} from './requirements';
 import {
   AGENT_TOOL_REGISTRY,
   AgentToolContext,
@@ -66,7 +74,7 @@ function addTimeline(
   });
 }
 
-function getToolDeclarationsForLlm() {
+function getToolDeclarationsForLlm(): LlmToolDeclaration[] {
   const planningToolNames = [
     'get_brand_preferences',
     'get_campaign_history',
@@ -93,141 +101,28 @@ function getToolDeclarationsForLlm() {
   });
 }
 
-async function callGroqToolStep(
-  messages: Array<Record<string, any>>,
-  apiKey: string
-): Promise<{
-  toolCalls: Array<{ id: string; name: string; args: Record<string, any> }>;
-  content: string;
-  tokens: number;
-}> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
-
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        messages,
-        tools: getToolDeclarationsForLlm(),
-        tool_choice: 'auto',
-        temperature: 0.2,
-        max_tokens: 900,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!res.ok) {
-      throw new Error(`Groq tool step HTTP ${res.status}`);
-    }
-
-    const data = await res.json();
-    const msg = data.choices?.[0]?.message || {};
-    const rawCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-    const parsedCalls = rawCalls.map((tc: any) => {
-      let args: Record<string, any> = {};
-      try {
-        args = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {};
-      } catch {
-        args = {};
-      }
-      return {
-        id: tc.id || `call_${Date.now()}`,
-        name: tc.function?.name || '',
-        args,
-      };
-    });
-
-    return {
-      toolCalls: parsedCalls,
-      content: typeof msg.content === 'string' ? msg.content : '',
-      tokens: data.usage?.total_tokens || 650,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function callGeminiToolStep(
-  systemInstruction: string,
-  conversationSummary: string,
-  apiKey: string
-): Promise<{
-  toolCalls: Array<{ id: string; name: string; args: Record<string, any> }>;
-  content: string;
-  tokens: number;
-}> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
-
-  try {
-    const toolDecls = getToolDeclarationsForLlm().map((t) => ({
-      name: t.function.name,
-      description: t.function.description,
-      parameters: t.function.parameters,
-    }));
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: 'user', parts: [{ text: conversationSummary }] }],
-          tools: [{ functionDeclarations: toolDecls }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 900 },
-        }),
-        signal: controller.signal,
-      }
-    );
-
-    if (!res.ok) {
-      throw new Error(`Gemini tool step HTTP ${res.status}`);
-    }
-
-    const data = await res.json();
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const toolCalls: Array<{ id: string; name: string; args: Record<string, any> }> = [];
-    let textContent = '';
-
-    for (const part of parts) {
-      if (part.functionCall?.name) {
-        toolCalls.push({
-          id: `gem_${Date.now()}_${toolCalls.length}`,
-          name: part.functionCall.name,
-          args: part.functionCall.args || {},
-        });
-      }
-      if (part.text) {
-        textContent += part.text;
-      }
-    }
-
-    return {
-      toolCalls,
-      content: textContent,
-      tokens: data.usageMetadata?.totalTokenCount || 600,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /**
- * Executes the tool-calling agent planning loop using live LLM tool selection
- * (Groq / Gemini) with deterministic policy fallback when LLMs are unavailable,
- * strictly enforcing allowlisting, bounded execution, and observation feedback.
+ * Strategy 1: Live LLM Tool-Calling Planning Strategy.
+ * Delegates vendor protocol handling cleanly to Groq/Gemini adapters.
  */
-async function executePlanningOrchestration(run: AgentRunRecord, ctx: AgentToolContext) {
-  const loopStart = Date.now();
-  const groqKey = ctx.groqApiKey || process.env.GROQ_API_KEY;
-  const geminiKey = ctx.geminiApiKey || process.env.GOOGLE_GEMINI_API_KEY;
+async function executeLiveLlmPlanningStrategy(
+  run: AgentRunRecord,
+  ctx: AgentToolContext,
+  executedToolNames: Set<string>
+): Promise<boolean> {
+  const adapters = resolveAvailableAdapters({
+    groqApiKey: ctx.groqApiKey,
+    geminiApiKey: ctx.geminiApiKey,
+    provider: 'auto',
+  });
+
+  if (ctx.requireLiveLlm && adapters.length === 0) {
+    throw new Error('LIVE_LLM_BLOCKED: No GROQ_API_KEY or GOOGLE_GEMINI_API_KEY configured.');
+  }
+
+  if (ctx.forceDeterministic || adapters.length === 0) {
+    return false;
+  }
 
   const systemPrompt = `You are GenCraft Campaign Agent, an autonomous marketing campaign planner.
 Your goal: fulfill the brand's structured campaign requirements using ONLY the registered tools.
@@ -261,131 +156,89 @@ Select the next appropriate tool(s).`,
     },
   ];
 
-  const executedToolNames = new Set<string>();
+  const tools = getToolDeclarationsForLlm();
   let usedLiveToolCalling = false;
 
-  if (ctx.requireLiveLlm && !groqKey && !geminiKey) {
-    throw new Error('LIVE_LLM_BLOCKED: No GROQ_API_KEY or GOOGLE_GEMINI_API_KEY configured.');
-  }
+  for (let step = 0; step < MAX_TOOL_STEPS; step++) {
+    const latest = await getAgentRunById(run.id);
+    if (latest?.status === 'CANCELLED' || run.status === 'CANCELLED') {
+      return usedLiveToolCalling;
+    }
 
-  if (!ctx.forceDeterministic && (groqKey || geminiKey)) {
-    for (let step = 0; step < MAX_TOOL_STEPS; step++) {
-      // Cancellation check
-      const latest = await getAgentRunById(run.id);
-      if (latest?.status === 'CANCELLED' || run.status === 'CANCELLED') {
-        return;
-      }
+    let toolCalls: LlmToolCall[] = [];
+    let assistantText = '';
+    let lastError: Error | null = null;
 
-      let toolCalls: Array<{ id: string; name: string; args: Record<string, any> }> = [];
-      let assistantText = '';
-
+    for (const { adapter, apiKey } of adapters) {
       try {
-        if (groqKey) {
-          const res = await callGroqToolStep(messages, groqKey);
-          toolCalls = res.toolCalls;
-          assistantText = res.content;
-          run.metrics.llmCallsCount += 1;
-          run.metrics.estimatedTokensUsed += res.tokens;
-          run.metrics.estimatedCostUsd += Number((res.tokens * 0.0000008).toFixed(6));
-          run.metrics.providerUsed = 'groq-llama-3.3-70b-tool-calling';
-          run.metrics.modelUsed = 'llama-3.3-70b-versatile';
-          run.metrics.usedFallback = false;
-          usedLiveToolCalling = true;
-        } else if (geminiKey) {
-          const transcript = messages
-            .slice(1)
-            .map((m) => `${m.role.toUpperCase()}: ${typeof m.content === 'string' ? m.content : JSON.stringify(m)}`)
-            .join('\n\n');
-          const res = await callGeminiToolStep(systemPrompt, transcript, geminiKey);
-          toolCalls = res.toolCalls;
-          assistantText = res.content;
-          run.metrics.llmCallsCount += 1;
-          run.metrics.estimatedTokensUsed += res.tokens;
-          run.metrics.estimatedCostUsd += Number((res.tokens * 0.0000004).toFixed(6));
-          run.metrics.providerUsed = 'gemini-1.5-flash-tool-calling';
-          run.metrics.modelUsed = 'gemini-1.5-flash';
-          run.metrics.usedFallback = false;
-          usedLiveToolCalling = true;
-        }
-      } catch (llmErr: any) {
-        if (groqKey && geminiKey && !run.metrics.providerUsed.includes('gemini')) {
-          try {
-            const transcript = messages
-              .slice(1)
-              .map((m) => `${m.role.toUpperCase()}: ${typeof m.content === 'string' ? m.content : JSON.stringify(m)}`)
-              .join('\n\n');
-            const res = await callGeminiToolStep(systemPrompt, transcript, geminiKey);
-            toolCalls = res.toolCalls;
-            assistantText = res.content;
-            run.metrics.llmCallsCount += 1;
-            run.metrics.estimatedTokensUsed += res.tokens;
-            run.metrics.providerUsed = 'gemini-1.5-flash-tool-calling';
-            run.metrics.modelUsed = 'gemini-1.5-flash';
-            run.metrics.usedFallback = false;
-            usedLiveToolCalling = true;
-          } catch (gemErr: any) {
-            run.metrics.usedFallback = true;
-            if (ctx.requireLiveLlm) {
-              throw new Error(`LIVE_LLM_FAILED: ${gemErr?.message || llmErr?.message}`);
-            }
-            run.errors.push(`Live LLM tool-calling unavailable (${gemErr?.message || llmErr?.message}); fell back to bounded policy planner.`);
-            break;
-          }
-        } else {
-          run.metrics.usedFallback = true;
-          if (ctx.requireLiveLlm) {
-            throw new Error(`LIVE_LLM_FAILED: ${llmErr?.message}`);
-          }
-          run.errors.push(`Live LLM tool-calling unavailable (${llmErr?.message}); fell back to bounded policy planner.`);
-          break;
-        }
-      }
-
-      if (toolCalls.length === 0) {
-        if (assistantText) {
-          addTimeline(run, run.status, 'Agent Decision Summary', sanitizeUntrustedCreatorText(assistantText, 300));
-        }
+        const res = await adapter.runToolStep({ systemPrompt, messages, tools }, apiKey, LLM_TIMEOUT_MS);
+        toolCalls = res.toolCalls;
+        assistantText = res.content;
+        run.metrics.llmCallsCount += 1;
+        run.metrics.estimatedTokensUsed += res.tokens;
+        run.metrics.estimatedCostUsd += Number((res.tokens * adapter.costPerTokenUsd).toFixed(6));
+        run.metrics.providerUsed = adapter.providerLabel;
+        run.metrics.modelUsed = adapter.model;
+        run.metrics.usedFallback = false;
+        usedLiveToolCalling = true;
+        lastError = null;
         break;
+      } catch (err: any) {
+        lastError = err;
       }
+    }
+
+    if (lastError) {
+      run.metrics.usedFallback = true;
+      if (ctx.requireLiveLlm) {
+        throw new Error(`LIVE_LLM_FAILED: ${lastError.message}`);
+      }
+      run.errors.push(`Live LLM tool-calling unavailable (${lastError.message}); fell back to bounded policy planner.`);
+      break;
+    }
+
+    if (toolCalls.length === 0) {
+      if (assistantText) {
+        addTimeline(run, run.status, 'Agent Decision Summary', sanitizeUntrustedCreatorText(assistantText, 300));
+      }
+      break;
+    }
+
+    messages.push({
+      role: 'assistant',
+      content: assistantText || null,
+      tool_calls: toolCalls.map((tc) => ({
+        id: tc.id,
+        type: 'function',
+        function: { name: tc.name, arguments: JSON.stringify(tc.args) },
+      })),
+    });
+
+    for (const tc of toolCalls) {
+      if (run.metrics.toolCallsCount >= MAX_TOOL_STEPS) break;
+
+      if (tc.name === 'search_creators') transitionAgentRunStatus(run, 'SEARCHING');
+      else if (tc.name === 'evaluate_creators' || tc.name === 'check_compatibility') transitionAgentRunStatus(run, 'EVALUATING');
+      else if (tc.name === 'optimize_budget') transitionAgentRunStatus(run, 'OPTIMIZING');
+
+      const result = await invokeRegisteredTool(tc.name, tc.args, ctx);
+      executedToolNames.add(tc.name);
+      addTimeline(run, run.status, `Executed ${tc.name}`, result.summary);
 
       messages.push({
-        role: 'assistant',
-        content: assistantText || null,
-        tool_calls: toolCalls.map((tc) => ({
-          id: tc.id,
-          type: 'function',
-          function: { name: tc.name, arguments: JSON.stringify(tc.args) },
-        })),
+        role: 'tool',
+        tool_call_id: tc.id,
+        name: tc.name,
+        content: JSON.stringify({ ok: result.ok, summary: result.summary, data: result.data }),
       });
+    }
 
-      for (const tc of toolCalls) {
-        if (run.metrics.toolCallsCount >= MAX_TOOL_STEPS) break;
-
-        if (tc.name === 'search_creators') transitionAgentRunStatus(run, 'SEARCHING');
-        else if (tc.name === 'evaluate_creators' || tc.name === 'check_compatibility') transitionAgentRunStatus(run, 'EVALUATING');
-        else if (tc.name === 'optimize_budget') transitionAgentRunStatus(run, 'OPTIMIZING');
-
-        const result = await invokeRegisteredTool(tc.name, tc.args, ctx);
-        executedToolNames.add(tc.name);
-
-        addTimeline(run, run.status, `Executed ${tc.name}`, result.summary);
-
-        messages.push({
-          role: 'tool',
-          tool_call_id: tc.id,
-          name: tc.name,
-          content: JSON.stringify({ ok: result.ok, summary: result.summary, data: result.data }),
-        });
-      }
-
-      // Stop early if staging approvals completed and creators were processed
-      if (
-        executedToolNames.has('optimize_budget') &&
-        (run.selectedCreators.length === 0 ||
-          (executedToolNames.has('publish_campaign_brief') && executedToolNames.has('send_approved_outreach')))
-      ) {
-        break;
-      }
+    if (
+      executedToolNames.has('optimize_budget') &&
+      (run.selectedCreators.length === 0 ||
+        (executedToolNames.has('publish_campaign_brief') && executedToolNames.has('send_approved_outreach')))
+    ) {
+      break;
     }
   }
 
@@ -394,8 +247,19 @@ Select the next appropriate tool(s).`,
     throw new Error('LIVE_LLM_NO_TOOLS: LLM responded without selecting any registered tools.');
   }
 
-  // Policy guarantee: complete any required deterministic pipeline steps not yet executed by LLM
-  // (or when running with forceDeterministic / offline LLM fallback)
+  return usedLiveToolCalling;
+}
+
+/**
+ * Strategy 2: Deterministic Policy Planning Strategy.
+ * Completes required campaign pipeline stages without pretending to be an LLM provider.
+ */
+async function executeDeterministicPolicyStrategy(
+  run: AgentRunRecord,
+  ctx: AgentToolContext,
+  executedToolNames: Set<string>,
+  usedLiveToolCalling: boolean
+) {
   if (!usedLiveToolCalling && run.metrics.providerUsed === 'uninitialized') {
     run.metrics.providerUsed = 'deterministic-policy-planner';
     run.metrics.modelUsed = 'deterministic-policy-planner';
@@ -438,7 +302,17 @@ Select the next appropriate tool(s).`,
       addTimeline(run, 'AWAITING_APPROVAL', 'Email Outreach Approvals Staged', r.summary);
     }
   }
+}
 
+/**
+ * Coordinates Live LLM Tool-Calling Strategy and Deterministic Policy Fallback Strategy
+ * while enforcing allowlisting, bounded execution, and persistent run state.
+ */
+async function executePlanningOrchestration(run: AgentRunRecord, ctx: AgentToolContext) {
+  const loopStart = Date.now();
+  const executedToolNames = new Set<string>();
+  const usedLiveToolCalling = await executeLiveLlmPlanningStrategy(run, ctx, executedToolNames);
+  await executeDeterministicPolicyStrategy(run, ctx, executedToolNames, usedLiveToolCalling);
   run.completedSteps = Array.from(new Set(run.toolExecutions.map((t) => t.toolName)));
   run.metrics.executionLatencyMs += Date.now() - loopStart;
 }

@@ -9,10 +9,17 @@ import {
   ExcludedCreatorEntry,
 } from '../../types/agent';
 import { connectToDatabase } from '../mongodb';
-import { CreatorModel } from '../models/Creator';
 import { BriefModel } from '../models/Brief';
 import { UserModel } from '../models/User';
 import { MOCK_CREATORS, INITIAL_BRIEFS } from '../../data/mockData';
+import {
+  CreatorCacheState,
+  loadRunScopedCreators as loadAllCreators,
+  buildSearchQueryFromRequirements,
+  buildPseudoBriefFromRequirements,
+  classifyReplyText,
+  upsertPendingApproval,
+} from './toolHelpers';
 import { searchCreators } from '../search';
 import { rankCreatorsForBrief } from '../matching';
 import { formatBriefAsEmailText } from '../formatBriefEmail';
@@ -51,6 +58,8 @@ export interface AgentToolContext {
   groqApiKey?: string;
   geminiApiKey?: string;
   approvedActionId?: string;
+  /** Per-run creator pool cache strictly scoped to (run.id, brandId) to avoid redundant DB scans. */
+  creatorCache?: CreatorCacheState;
 }
 
 export interface AgentToolDefinition {
@@ -64,115 +73,7 @@ export interface AgentToolDefinition {
   execute: (args: any, ctx: AgentToolContext) => Promise<{ ok: boolean; summary: string; data: any }>;
 }
 
-async function loadAllCreators(fixtureCreators?: Creator[]): Promise<Creator[]> {
-  if (fixtureCreators && fixtureCreators.length > 0) {
-    return fixtureCreators;
-  }
-
-  const map = new Map<string, Creator>();
-  for (const m of MOCK_CREATORS) {
-    map.set(m.id, m);
-  }
-
-  const conn = await connectToDatabase();
-  if (conn) {
-    try {
-      const dbCreators = await CreatorModel.find({}).lean();
-      for (const c of dbCreators as any[]) {
-        map.set(c.id, c);
-      }
-    } catch (err) {
-      console.warn('CreatorModel query warning inside agent tool:', err);
-    }
-  }
-
-  return Array.from(map.values());
-}
-
-function buildSearchQueryFromRequirements(req: CampaignRequirements): string {
-  const parts = [
-    req.niche,
-    req.productDescription,
-    req.contentFormat,
-    ...req.preferredLanguages,
-    ...req.locations,
-  ].filter(Boolean);
-  return parts.join(' ').trim() || req.campaignObjective;
-}
-
-function buildPseudoBriefFromRequirements(req: CampaignRequirements, brandId: string, brandName: string, campaignId: string): Brief {
-  return {
-    id: `brief-plan-${campaignId}`,
-    brandId,
-    brandName,
-    collabType: req.collabType,
-    title: `${brandName} — ${req.niche} (${req.contentFormat})`,
-    description: req.campaignObjective,
-    contentType: req.contentFormat || 'Instagram Reels (9:16)',
-    style: 'Clean Editorial & High-Contrast',
-    aspectRatio: req.contentFormat.toLowerCase().includes('carousel') ? '4:5' : '9:16',
-    commercialUse: /buyout/i.test(req.usageRights) ? 'Full Buyout' : 'Licensed',
-    budget:
-      req.collabType === 'barter'
-        ? 'Barter Collab'
-        : req.totalBudgetInr
-          ? `₹${req.totalBudgetInr.toLocaleString('en-IN')}`
-          : 'Discussable',
-    barterExchange: req.barterExchangeDetails,
-    deadline: req.timelineLabel || (req.timelineDays ? `${req.timelineDays} Days` : '7 Days'),
-    campaignTimeline: req.timelineLabel || (req.timelineDays ? `${req.timelineDays} Days` : '7 Days'),
-    paymentTimeline:
-      req.paymentOrExchangeTimeline ||
-      (req.collabType === 'barter'
-        ? 'Barter Exchange — Product shipped before shoot'
-        : '100% Within 7 Days of Live Reel Link'),
-    deliverableSummary: req.deliverables.join(' + '),
-    usageRightsNote: req.usageRights,
-    productRequirement:
-      req.collabType === 'barter'
-        ? 'Product shipped by brand directly to creator (Free)'
-        : 'Product shipped by brand or reimbursed upon bill submission',
-    shootType: req.shootRequirements || 'Pro / phone shot depending on creator profile',
-    requiredTools: ['Instagram Reels', 'UGC Video'],
-    deliverables: req.deliverables,
-    licensingRequirements: {
-      commercialScope: /buyout/i.test(req.usageRights) ? 'Full Buyout' : 'Commercial Licensed',
-      territory: req.locations.length > 0 ? 'Domestic (India)' : 'Worldwide',
-      durationMonths: req.usageDurationMonths || 1,
-      channels: ['Organic Social'],
-      exclusivity: 'Non-Exclusive',
-      derivativeRights: true,
-    },
-  };
-}
-
-function classifyReplyText(note?: string, decisionStatus?: string, quotedRateInr?: number): CreatorReplyClassification {
-  if (decisionStatus === 'ACCEPTED') return 'ACCEPTED';
-  if (decisionStatus === 'REJECTED') return 'REJECTED';
-  if (decisionStatus === 'NEGOTIATION_REQUESTED') return 'NEGOTIATION_REQUESTED';
-  if (decisionStatus === 'MORE_INFO_REQUIRED') return 'MORE_INFO_REQUIRED';
-  if (decisionStatus === 'INTERESTED') return 'INTERESTED';
-
-  if (typeof quotedRateInr === 'number' && quotedRateInr > 0) {
-    return 'NEGOTIATION_REQUESTED';
-  }
-
-  const lower = (note || '').toLowerCase();
-  if (!lower.trim()) return 'PENDING_RESPONSE';
-  if (/\b(reject|decline|unavailable|cannot participate|pass on this|not available|busy)\b/i.test(lower)) {
-    return 'REJECTED';
-  }
-  if (/\b(higher rate|quote|fee|charge|counter|increase|₹\s*\d+|instead of)\b/i.test(lower)) {
-    return 'NEGOTIATION_REQUESTED';
-  }
-  if (/\b(accepted|confirm|confirmed|lock me in|ready to proceed|agreed)\b/i.test(lower)) {
-    return 'ACCEPTED';
-  }
-  if (/\b(clarify|question|more info|details|send product|which variant)\b/i.test(lower)) {
-    return 'MORE_INFO_REQUIRED';
-  }
-  return 'INTERESTED';
-}
+// Creator repository + run-scoped cache & helper functions live in ./toolHelpers.ts
 
 // ============================================================================
 // TOOL IMPLEMENTATIONS
@@ -205,7 +106,7 @@ const searchCreatorsTool: AgentToolDefinition = {
   hasSideEffects: false,
   requiresApproval: false,
   async execute(args, ctx) {
-    const allCreators = await loadAllCreators(ctx.fixtureCreators);
+    const allCreators = await loadAllCreators(ctx);
     const req: CampaignRequirements = {
       ...ctx.run.requirements,
       locations: args.locations ?? ctx.run.requirements.locations,
@@ -308,7 +209,7 @@ const evaluateCreatorsTool: AgentToolDefinition = {
   hasSideEffects: false,
   requiresApproval: false,
   async execute(args, ctx) {
-    const allCreators = await loadAllCreators(ctx.fixtureCreators);
+    const allCreators = await loadAllCreators(ctx);
     const req = ctx.run.requirements;
     const excludedSet = new Set(req.excludedCreatorIds || []);
     const targetPool =
@@ -407,7 +308,7 @@ const checkCompatibilityTool: AgentToolDefinition = {
   hasSideEffects: false,
   requiresApproval: false,
   async execute(args, ctx) {
-    const allCreators = await loadAllCreators(ctx.fixtureCreators);
+    const allCreators = await loadAllCreators(ctx);
     const results = args.creatorIds.map((cid: string) => {
       const creator = allCreators.find((c) => c.id === cid);
       if (!creator) {
@@ -452,7 +353,7 @@ const optimizeBudgetTool: AgentToolDefinition = {
   hasSideEffects: false,
   requiresApproval: false,
   async execute(args, ctx) {
-    const allCreators = await loadAllCreators(ctx.fixtureCreators);
+    const allCreators = await loadAllCreators(ctx);
     const req = ctx.run.requirements;
     const excludedSet = new Set(req.excludedCreatorIds || []);
     const existingById = new Map(ctx.run.selectedCreators.map((c) => [c.creatorId, c]));
@@ -685,7 +586,7 @@ const draftPersonalizedOutreachTool: AgentToolDefinition = {
             `Write ONE concise 2-sentence personalized opening pitch from brand "${ctx.brandName}" to creator "${c.creatorName}" (${c.specialization}, ${c.location}, languages: ${c.languages.join(', ')}) for campaign: "${ctx.run.requirements.niche}". Ground strictly in portfolio evidence: "${safeEvidence.join('; ')}". Do not mention money or invent stats.`,
             { groqApiKey: ctx.groqApiKey, geminiApiKey: ctx.geminiApiKey, timeoutMs: 4500 }
           );
-          if (llmHook.provider !== 'gencraft-neural-engine' && llmHook.text.length > 20 && llmHook.text.length < 400) {
+          if (llmHook.provider !== 'deterministic-template-engine' && llmHook.text.length > 20 && llmHook.text.length < 400) {
             introLine = sanitizeUntrustedCreatorText(llmHook.text, 380);
           }
         } catch {
@@ -721,37 +622,7 @@ const draftPersonalizedOutreachTool: AgentToolDefinition = {
   },
 };
 
-function upsertPendingApproval(
-  run: AgentRunRecord,
-  proposal: Omit<ApprovalProposal, 'id' | 'payloadHash' | 'status' | 'createdAt'>
-): ApprovalProposal {
-  const payloadHash = computeApprovalPayloadHash(proposal.payload);
-  const existing = run.pendingApprovals.find(
-    (p) =>
-      p.actionType === proposal.actionType &&
-      p.targetCreatorId === proposal.targetCreatorId &&
-      (p.status === 'PENDING' || p.status === 'APPROVED' || p.status === 'EDITED')
-  );
-
-  if (existing) {
-    if (existing.payloadHash !== payloadHash) {
-      // Payload changed -> invalidate previous approval cleanly!
-      existing.status = 'EXPIRED';
-    } else {
-      return existing;
-    }
-  }
-
-  const created: ApprovalProposal = {
-    ...proposal,
-    id: `apr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    payloadHash,
-    status: 'PENDING',
-    createdAt: new Date().toISOString(),
-  };
-  run.pendingApprovals.push(created);
-  return created;
-}
+// Approval staging helper lives in ./toolHelpers.ts
 
 const publishCampaignBriefTool: AgentToolDefinition = {
   name: 'publish_campaign_brief',
@@ -1002,20 +873,19 @@ const sendApprovedOutreachTool: AgentToolDefinition = {
 
     const { creatorId, creatorName, briefId, subject, body } = approval.payload;
 
-    // Resolve recipient server-side (without leaking raw email in run logs)
+    // Resolve recipient server-side from run cache/repository first (avoiding per-item Creator scans)
     let recipientEmail: string | undefined;
-    const conn = await connectToDatabase();
-    if (conn && creatorId) {
-      const cDoc: any = await CreatorModel.findOne({ id: creatorId }).lean();
-      if (cDoc?.contactEmail) recipientEmail = cDoc.contactEmail;
+    if (creatorId) {
+      const cachedPool = await loadAllCreators(ctx);
+      const cachedCreator = cachedPool.find((x) => x.id === creatorId);
+      if (cachedCreator?.contactEmail) recipientEmail = cachedCreator.contactEmail;
       if (!recipientEmail) {
-        const uDoc: any = await UserModel.findOne({ id: creatorId }).lean();
-        if (uDoc?.email) recipientEmail = uDoc.email;
+        const conn = await connectToDatabase();
+        if (conn) {
+          const uDoc: any = await UserModel.findOne({ id: creatorId }).lean();
+          if (uDoc?.email) recipientEmail = uDoc.email;
+        }
       }
-    }
-    if (!recipientEmail && creatorId) {
-      const m = MOCK_CREATORS.find((x) => x.id === creatorId) || ctx.fixtureCreators?.find((x) => x.id === creatorId);
-      if (m?.contactEmail) recipientEmail = m.contactEmail;
     }
 
     // Explicit Email Policy: dry-run by default; live sending only in production with ENABLE_LIVE_AGENT_EMAIL=true and RESEND_API_KEY
@@ -1075,9 +945,11 @@ const sendApprovedOutreachTool: AgentToolDefinition = {
       deliveryStatus = 'DRAFT_PREPARED';
     }
 
-    if (conn && briefId) {
-      try {
-        await BriefModel.findOneAndUpdate(
+    if (briefId) {
+      const dbConn = await connectToDatabase();
+      if (dbConn) {
+        try {
+          await BriefModel.findOneAndUpdate(
           { id: briefId },
           {
             $push: {
@@ -1093,7 +965,8 @@ const sendApprovedOutreachTool: AgentToolDefinition = {
             },
           }
         );
-      } catch {}
+        } catch {}
+      }
     }
 
     const rec = ctx.run.selectedCreators.find((c) => c.creatorId === creatorId);

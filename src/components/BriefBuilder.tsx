@@ -24,7 +24,6 @@ interface BriefBuilderProps {
   currentUser?: UserAccount | null;
   groqKey?: string;
   geminiKey?: string;
-  onOpenApiConfig?: () => void;
 }
 
 const IDEA_PRESETS = [

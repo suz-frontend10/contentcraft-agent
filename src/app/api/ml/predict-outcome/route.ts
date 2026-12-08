@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/mongodb';
-import { CreatorModel } from '@/lib/models/Creator';
-import { MOCK_CREATORS } from '@/data/mockData';
+import { getCreatorById } from '@/lib/repositories/creatorRepository';
 import { predictCampaignOutcomes } from '@/lib/ml/outcomePrediction';
 
 export const dynamic = 'force-dynamic';
@@ -18,15 +16,7 @@ export async function POST(req: NextRequest) {
       }, { status: 400 });
     }
 
-    let creator = null;
-    const conn = await connectToDatabase();
-    if (conn) {
-      creator = await CreatorModel.findOne({ id: creatorId }).lean();
-    }
-
-    if (!creator) {
-      creator = MOCK_CREATORS.find(c => c.id === creatorId);
-    }
+    const creator = await getCreatorById(creatorId);
 
     if (!creator) {
       return NextResponse.json({

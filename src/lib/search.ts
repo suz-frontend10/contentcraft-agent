@@ -15,7 +15,7 @@ export interface SearchResult {
 
 export interface SearchFilters {
   query: string;
-  tool?: string; // e.g. "All Tools" | "Veo" | "Kling"
+  tool?: string; // e.g. "All Formats & Tools" | "Instagram Reels" | "Premiere Pro"
   specialization?: string; // e.g. "All Specializations"
   contentType?: string; // e.g. "All Types" | "video" | "image"
   verifiedOnly?: boolean;

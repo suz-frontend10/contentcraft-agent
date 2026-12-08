@@ -33,6 +33,12 @@ import { UserModel } from '../../src/lib/models/User';
 import { POST as outreachEmailPost } from '../../src/app/api/outreach/email/route';
 import { POST as applyBriefPost } from '../../src/app/api/briefs/[id]/apply/route';
 import { GET as shortlistGet, POST as shortlistPost } from '../../src/app/api/agent/shortlist/route';
+import { GET as auditGet } from '../../src/app/api/audit/route';
+import {
+  GET as deliveryCheckGet,
+  POST as deliveryCheckPost,
+} from '../../src/app/api/engagements/[id]/delivery-check/route';
+import { saveEngagement } from '../../src/lib/engagementStore';
 
 export interface AgentTestCaseResult {
   name: string;
@@ -599,6 +605,69 @@ export async function runCampaignAgentTests(): Promise<{ tests: AgentTestCaseRes
     'Invalid tool arguments rejected, dry-run email policy safe by default, and requireLiveLlm rejects without fallback',
     !invalidToolRes.ok && invalidToolRes.status === 'ERROR' && !isLiveAgentEmailEnabled() && liveBlockedCleanly,
     `invalidTool=${invalidToolRes.status}, liveEmailEnabled=${isLiveAgentEmailEnabled()}, liveBlocked=${liveBlockedCleanly}`
+  );
+
+  // 13h. Audit & delivery-check routes enforce auth (401), participant isolation (403), and allow owned access (200)
+  const secEngId = `eng-sec-${Date.now()}`;
+  await saveEngagement({
+    id: secEngId,
+    brandId: brandReg.user!.id,
+    brandName: 'Sec Brand',
+    creatorId: creatorReg.user!.id,
+    creatorName: 'Sec Creator',
+    projectTitle: 'Security Audit Delivery Check',
+    proposedBudget: '₹12,000',
+    status: 'IN_PRODUCTION',
+    licensingStatus: 'COMPATIBLE',
+    currentVersionNumber: 1,
+    maxRevisions: 2,
+    revisionsUsed: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+
+  const unauthAudit = await auditGet(new NextRequest(`http://localhost:3000/api/audit?engagementId=${secEngId}`));
+  const otherBrandAudit = await auditGet(
+    new NextRequest(`http://localhost:3000/api/audit?engagementId=${secEngId}`, {
+      headers: { Cookie: `gencraft_session=${otherBrandToken}` },
+    })
+  );
+  const ownerAudit = await auditGet(
+    new NextRequest(`http://localhost:3000/api/audit?engagementId=${secEngId}`, {
+      headers: { Cookie: `gencraft_session=${brandToken}` },
+    })
+  );
+  const unauthDeliv = await deliveryCheckPost(
+    new NextRequest(`http://localhost:3000/api/engagements/${secEngId}/delivery-check`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ aspectRatio: '9:16', durationSeconds: 15 }),
+    }),
+    { params: { id: secEngId } }
+  );
+  const otherDeliv = await deliveryCheckGet(
+    new NextRequest(`http://localhost:3000/api/engagements/${secEngId}/delivery-check`, {
+      headers: { Cookie: `gencraft_session=${otherBrandToken}` },
+    }),
+    { params: { id: secEngId } }
+  );
+  const ownerDeliv = await deliveryCheckPost(
+    new NextRequest(`http://localhost:3000/api/engagements/${secEngId}/delivery-check`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `gencraft_session=${brandToken}` },
+      body: JSON.stringify({ aspectRatio: '9:16', durationSeconds: 15 }),
+    }),
+    { params: { id: secEngId } }
+  );
+  check(
+    'Audit and delivery-check routes block unauth (401), cross-user access (403), and allow participants (200)',
+    unauthAudit.status === 401 &&
+      otherBrandAudit.status === 403 &&
+      ownerAudit.status === 200 &&
+      unauthDeliv.status === 401 &&
+      otherDeliv.status === 403 &&
+      ownerDeliv.status === 200,
+    `audit=${unauthAudit.status}/${otherBrandAudit.status}/${ownerAudit.status}, delivery=${unauthDeliv.status}/${otherDeliv.status}/${ownerDeliv.status}`
   );
 
   return { tests };

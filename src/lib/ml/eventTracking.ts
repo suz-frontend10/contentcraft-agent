@@ -106,10 +106,7 @@ export async function trackMarketplaceEvent(params: TrackEventParams): Promise<T
   };
 }
 
-/**
- * Retrieves interaction telemetry for a creator to derive ranking & conversion features.
- */
-export async function getCreatorEventStats(creatorId: string): Promise<{
+export interface CreatorEventStats {
   impressions: number;
   views: number;
   shortlists: number;
@@ -121,46 +118,20 @@ export async function getCreatorEventStats(creatorId: string): Promise<{
   acceptanceRate: number;
   deliveryPassRate: number;
   telemetrySource: 'mongodb' | 'memory_buffer';
-}> {
-  let events: any[] = [];
-  let telemetrySource: 'mongodb' | 'memory_buffer' = 'memory_buffer';
+}
 
-  try {
-    const conn = await connectToDatabase();
-    if (conn) {
-      events = await MarketplaceEventModel.find({ creatorId }).lean();
-      if (events && events.length > 0) {
-        telemetrySource = 'mongodb';
-      }
-    }
-  } catch (e) {
-    // Fall back to memory buffer
-  }
-
-  if (events.length === 0) {
-    events = memoryEvents.filter(e => e.creatorId === creatorId);
-    telemetrySource = 'memory_buffer';
-  }
-
-  let impressions = 0;
-  let views = 0;
-  let shortlists = 0;
-  let invitations = 0;
-  let acceptances = 0;
-  let declines = 0;
-  let deliveriesApproved = 0;
-  let deliveriesRejected = 0;
-
-  for (const e of events) {
-    if (e.eventType === 'RESULT_IMPRESSION') impressions++;
-    else if (e.eventType === 'CREATOR_VIEWED') views++;
-    else if (e.eventType === 'CREATOR_SHORTLISTED') shortlists++;
-    else if (e.eventType === 'INVITATION_SENT') invitations++;
-    else if (e.eventType === 'PROPOSAL_ACCEPTED') acceptances++;
-    else if (e.eventType === 'PROPOSAL_DECLINED') declines++;
-    else if (e.eventType === 'DELIVERY_APPROVED') deliveriesApproved++;
-    else if (e.eventType === 'DELIVERY_REJECTED') deliveriesRejected++;
-  }
+function summarizeEventCounts(
+  counts: Record<string, number>,
+  telemetrySource: 'mongodb' | 'memory_buffer'
+): CreatorEventStats {
+  const impressions = counts.RESULT_IMPRESSION || 0;
+  const views = counts.CREATOR_VIEWED || 0;
+  const shortlists = counts.CREATOR_SHORTLISTED || 0;
+  const invitations = counts.INVITATION_SENT || 0;
+  const acceptances = counts.PROPOSAL_ACCEPTED || 0;
+  const declines = counts.PROPOSAL_DECLINED || 0;
+  const deliveriesApproved = counts.DELIVERY_APPROVED || 0;
+  const deliveriesRejected = counts.DELIVERY_REJECTED || 0;
 
   const totalDecisions = acceptances + declines;
   const acceptanceRate = totalDecisions > 0
@@ -183,6 +154,70 @@ export async function getCreatorEventStats(creatorId: string): Promise<{
     deliveryPassRate,
     telemetrySource,
   };
+}
+
+/**
+ * Retrieves interaction telemetry for a single creator.
+ */
+export async function getCreatorEventStats(creatorId: string): Promise<CreatorEventStats> {
+  const batch = await getBatchCreatorEventStats([creatorId]);
+  return batch.get(creatorId) || summarizeEventCounts({}, 'memory_buffer');
+}
+
+/**
+ * Batched interaction telemetry retrieval: executes a single MongoDB aggregation
+ * across all requested creators instead of N sequential per-creator queries.
+ */
+export async function getBatchCreatorEventStats(
+  creatorIds: string[]
+): Promise<Map<string, CreatorEventStats>> {
+  const uniqueIds = Array.from(new Set(creatorIds.filter(Boolean)));
+  const statsMap = new Map<string, CreatorEventStats>();
+  if (uniqueIds.length === 0) return statsMap;
+
+  const dbCountsByCreator = new Map<string, Record<string, number>>();
+  try {
+    const conn = await connectToDatabase();
+    if (conn) {
+      const grouped = await MarketplaceEventModel.aggregate([
+        { $match: { creatorId: { $in: uniqueIds } } },
+        {
+          $group: {
+            _id: { creatorId: '$creatorId', eventType: '$eventType' },
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      for (const row of grouped) {
+        const cid = row?._id?.creatorId;
+        const etype = row?._id?.eventType;
+        if (!cid || !etype) continue;
+        const creatorCounts = dbCountsByCreator.get(cid) || {};
+        creatorCounts[etype] = (creatorCounts[etype] || 0) + (row.count || 0);
+        dbCountsByCreator.set(cid, creatorCounts);
+      }
+    }
+  } catch {
+    // Fall back cleanly to memory buffer
+  }
+
+  for (const cid of uniqueIds) {
+    const dbCounts = dbCountsByCreator.get(cid);
+    if (dbCounts && Object.keys(dbCounts).length > 0) {
+      statsMap.set(cid, summarizeEventCounts(dbCounts, 'mongodb'));
+    } else {
+      const memCounts: Record<string, number> = {};
+      for (const e of memoryEvents) {
+        if (e.creatorId === cid && e.eventType) {
+          memCounts[e.eventType] = (memCounts[e.eventType] || 0) + 1;
+        }
+      }
+      statsMap.set(cid, summarizeEventCounts(memCounts, 'memory_buffer'));
+    }
+  }
+
+  return statsMap;
 }
 
 /**

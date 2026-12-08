@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { EngagementModals } from './EngagementModals';
 import {
   EngagementRecord,
   DeliverableVersion,
@@ -100,7 +101,7 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
   const activeRole: UserRole = currentUser?.role || 'brand';
 
   // Fetch Authoritative Pending Actions for current user & role
-  const fetchPendingActions = async () => {
+  const fetchPendingActions = useCallback(async () => {
     if (!currentUser?.id) {
       setPendingActions([]);
       setIsActionsLoading(false);
@@ -125,10 +126,43 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
     } finally {
       setIsActionsLoading(false);
     }
-  };
+  }, [currentUser?.id, activeRole]);
+
+  // Load details for selected engagement
+  const loadEngagementDetails = useCallback(async (engagementId: string) => {
+    try {
+      const res = await fetch(`/api/engagements/${engagementId}`, {
+        credentials: 'include',
+        headers: currentUser?.id ? { 'x-user-id': currentUser.id } : undefined,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedEngagement(data.engagement);
+        setSelectedBrief(data.brief || null);
+        setVersions(data.versions || []);
+        setFeedbackList(data.feedback || []);
+        setDeliveryChecks(data.deliveryChecks || []);
+        setAuditLogs(data.auditLogs || []);
+
+        if (data.engagement?.status === 'CONTACTED' || data.engagement?.status === 'CREATOR_RESPONDED') {
+          setWorkspaceTab('proposal');
+        } else if (data.versions && data.versions.length > 0) {
+          setWorkspaceTab('production');
+        }
+
+        if (data.versions && data.versions.length > 0) {
+          setSelectedVersion(data.versions[0]);
+        } else {
+          setSelectedVersion(null);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load engagement details:', e);
+    }
+  }, [currentUser?.id]);
 
   // Load all engagements matching current authenticated participant
-  const fetchEngagements = async () => {
+  const fetchEngagements = useCallback(async () => {
     if (!currentUser?.id) {
       setEngagements([]);
       setSelectedEngagement(null);
@@ -160,40 +194,10 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // Load details for selected engagement
-  const loadEngagementDetails = async (engagementId: string) => {
-    try {
-      const res = await fetch(`/api/engagements/${engagementId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setSelectedEngagement(data.engagement);
-        setSelectedBrief(data.brief || null);
-        setVersions(data.versions || []);
-        setFeedbackList(data.feedback || []);
-        setDeliveryChecks(data.deliveryChecks || []);
-        setAuditLogs(data.auditLogs || []);
-
-        if (data.engagement?.status === 'CONTACTED' || data.engagement?.status === 'CREATOR_RESPONDED') {
-          setWorkspaceTab('proposal');
-        } else if (data.versions && data.versions.length > 0) {
-          setWorkspaceTab('production');
-        }
-
-        if (data.versions && data.versions.length > 0) {
-          setSelectedVersion(data.versions[0]);
-        } else {
-          setSelectedVersion(null);
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load engagement details:', e);
-    }
-  };
+  }, [currentUser?.id, currentUser?.role, initialEngagementId, loadEngagementDetails]);
 
   // Load directly assigned campaign briefs
-  const fetchAssignedBriefs = async () => {
+  const fetchAssignedBriefs = useCallback(async () => {
     if (!currentUser?.id) return;
     setIsBriefsLoading(true);
     try {
@@ -210,13 +214,13 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
     } finally {
       setIsBriefsLoading(false);
     }
-  };
+  }, [currentUser?.id, currentUser?.role]);
 
   useEffect(() => {
     fetchEngagements();
     fetchPendingActions();
     fetchAssignedBriefs();
-  }, [currentUser?.id, currentUser?.role]);
+  }, [fetchEngagements, fetchPendingActions, fetchAssignedBriefs]);
 
   // Transition state handler
   const handleTransition = async (targetState: string, additionalPayload: Record<string, any> = {}) => {
@@ -1563,282 +1567,39 @@ export const EngagementWorkspace: React.FC<EngagementWorkspaceProps> = ({
         </>
       )}
 
-      {/* Upload Draft Version Modal */}
-      {uploadModalOpen && selectedEngagement && (
-        <div className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-zinc-900 border border-zinc-750 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <div>
-                <h3 className="font-semibold text-white text-base">
-                  Submit Draft Version {selectedEngagement.currentVersionNumber + 1}
-                </h3>
-                <p className="text-xs text-zinc-400">Delivering media cut for technical inspection and brand review.</p>
-              </div>
-              <button onClick={() => setUploadModalOpen(false)} className="text-zinc-400 hover:text-white">
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitDraft} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Target Aspect Ratio</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['9:16', '16:9', '1:1'] as const).map(r => (
-                    <button
-                      type="button"
-                      key={r}
-                      onClick={() => setDraftRatio(r)}
-                      className={`py-2 rounded-xl text-xs font-mono font-semibold border ${
-                        draftRatio === r ? 'bg-white text-zinc-950 border-white' : 'bg-zinc-950 text-zinc-400 border-zinc-800'
-                      }`}
-                    >
-                      {r} {r === '9:16' && '(Vertical)'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Duration (Seconds)</label>
-                <input
-                  type="number"
-                  value={draftDuration}
-                  onChange={(e) => setDraftDuration(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Deliverable &amp; Production Notes</label>
-                <textarea
-                  value={draftNotes}
-                  onChange={(e) => setDraftNotes(e.target.value)}
-                  placeholder="Describe shoot setup, Reel hook/caption notes, Story link frames, or revision changes..."
-                  rows={3}
-                  className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200"
-                  required
-                />
-              </div>
-
-              {/* Demo test toggle: Simulate Spec Violation */}
-              <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-850 flex items-center justify-between text-xs">
-                <div>
-                  <span className="font-medium text-zinc-200 block">Simulate Delivery Violation (QA Test)</span>
-                  <span className="text-[11px] text-zinc-500">Submits 16:9 / 30s asset to test automated checker failure.</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={simulateSpecError}
-                  onChange={(e) => setSimulateSpecError(e.target.checked)}
-                  className="w-4 h-4 rounded accent-emerald-500"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setUploadModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-zinc-400 hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isActionLoading}
-                  className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center gap-1.5"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{isActionLoading ? 'Inspecting & Uploading...' : 'Upload & Run Delivery Check'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Accept Proposal Confirmation Modal */}
-      {acceptModalOpen && selectedEngagement && (
-        <div className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-zinc-900 border border-zinc-750 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                <h3 className="font-semibold text-white text-base">Accept Commission Proposal</h3>
-              </div>
-              <button
-                onClick={() => setAcceptModalOpen(false)}
-                className="text-zinc-400 hover:text-white p-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <p className="text-zinc-300">
-                You are accepting the commission proposal from <strong className="text-white">{selectedEngagement.brandName}</strong>. Please review and confirm the core terms:
-              </p>
-
-              <div className="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
-                <div className="flex justify-between py-1 border-b border-zinc-850">
-                  <span className="text-zinc-500">Campaign / Title:</span>
-                  <span className="font-medium text-white">{selectedEngagement.projectTitle}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-850">
-                  <span className="text-zinc-500">Agreed Commission:</span>
-                  <span className="font-mono text-emerald-400 font-bold text-sm">{selectedEngagement.proposedBudget}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-850">
-                  <span className="text-zinc-500">Target Deadline:</span>
-                  <span className="font-medium text-zinc-200">{selectedBrief?.deadline || selectedEngagement.agreedTerms?.confirmedDeadline || '5 Days'}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-850">
-                  <span className="text-zinc-500">Commercial Scope:</span>
-                  <span className="font-medium text-zinc-200">
-                    {selectedBrief?.licensingRequirements?.commercialScope || (selectedEngagement.licensingStatus === 'COMPATIBLE' ? 'Full Buyout' : 'Commercial Licensed')}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-zinc-500">Territory & Channels:</span>
-                  <span className="font-medium text-zinc-200">
-                    {selectedBrief?.licensingRequirements?.territory || 'Worldwide'} • {selectedBrief?.licensingRequirements?.channels?.slice(0, 2).join(', ') || 'All Media'}
-                  </span>
-                </div>
-              </div>
-
-              {selectedEngagement.licensingStatus === 'MISMATCH' && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-amber-300">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <p className="text-[11px]">
-                    <strong>Licensing Alert:</strong> Potential parameter mismatch detected. Acceptance confirms willingness to negotiate terms during formal agreement lock.
-                  </p>
-                </div>
-              )}
-
-              <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={termsAgreed}
-                  onChange={(e) => setTermsAgreed(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded accent-emerald-500"
-                />
-                <span className="text-zinc-300 text-xs leading-relaxed">
-                  I explicitly confirm acceptance of this commission, the proposed deliverables, milestone schedule, and commercial licensing rights.
-                </span>
-              </label>
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setAcceptModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={!termsAgreed || isActionLoading}
-                onClick={async () => {
-                  await handleTransition('CREATOR_ACCEPTED');
-                  setAcceptModalOpen(false);
-                  setTermsAgreed(false);
-                }}
-                className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-4 h-4 text-zinc-950" />
-                <span>{isActionLoading ? 'Recording Decision...' : 'Confirm & Accept Proposal'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Decline Engagement Modal with Reason Presets */}
-      {declineModalOpen && selectedEngagement && (
-        <div className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-zinc-900 border border-zinc-750 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-red-400" />
-                <h3 className="font-semibold text-white text-base">Decline Commission Proposal</h3>
-              </div>
-              <button
-                onClick={() => setDeclineModalOpen(false)}
-                className="text-zinc-400 hover:text-white p-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-zinc-400">
-              Please specify the reason for declining this campaign commission inquiry from <strong className="text-white">{selectedEngagement.brandName}</strong>. The engagement history will be preserved.
-            </p>
-
-            {/* Quick Reason Presets */}
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-mono uppercase text-zinc-500">Quick Reason Select</span>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  'Schedule conflict / fully booked',
-                  'Budget below minimum rate',
-                  'Timeline too tight',
-                  'Licensing scope mismatch',
-                  'Creative vision misalignment'
-                ].map(preset => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setDeclineReason(preset)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] border transition-colors ${
-                      declineReason === preset
-                        ? 'bg-red-500/20 text-red-300 border-red-500/40'
-                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1">Decline Note for Brand</label>
-              <textarea
-                value={declineReason}
-                onChange={(e) => setDeclineReason(e.target.value)}
-                placeholder="Describe reason (e.g. Current production slate is committed through next month...)"
-                rows={3}
-                className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-zinc-700"
-                required
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setDeclineModalOpen(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={!declineReason.trim() || isActionLoading}
-                onClick={async () => {
-                  await handleTransition('CREATOR_DECLINED', { declineReason });
-                  setDeclineModalOpen(false);
-                }}
-                className="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs disabled:opacity-50 flex items-center gap-1.5"
-              >
-                <XCircle className="w-3.5 h-3.5" />
-                <span>{isActionLoading ? 'Declining...' : 'Confirm Decline'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      <EngagementModals
+        selectedEngagement={selectedEngagement}
+        selectedBrief={selectedBrief}
+        isActionLoading={isActionLoading}
+        uploadModalOpen={uploadModalOpen}
+        onCloseUploadModal={() => setUploadModalOpen(false)}
+        draftRatio={draftRatio}
+        onChangeDraftRatio={setDraftRatio}
+        draftDuration={draftDuration}
+        onChangeDraftDuration={setDraftDuration}
+        draftNotes={draftNotes}
+        onChangeDraftNotes={setDraftNotes}
+        simulateSpecError={simulateSpecError}
+        onChangeSimulateSpecError={setSimulateSpecError}
+        onSubmitDraft={handleSubmitDraft}
+        acceptModalOpen={acceptModalOpen}
+        onCloseAcceptModal={() => setAcceptModalOpen(false)}
+        termsAgreed={termsAgreed}
+        onChangeTermsAgreed={setTermsAgreed}
+        onConfirmAccept={async () => {
+          await handleTransition('CREATOR_ACCEPTED');
+          setAcceptModalOpen(false);
+          setTermsAgreed(false);
+        }}
+        declineModalOpen={declineModalOpen}
+        onCloseDeclineModal={() => setDeclineModalOpen(false)}
+        declineReason={declineReason}
+        onChangeDeclineReason={setDeclineReason}
+        onConfirmDecline={async () => {
+          await handleTransition('CREATOR_DECLINED', { declineReason });
+          setDeclineModalOpen(false);
+        }}
+      />
     </div>
   );
 };

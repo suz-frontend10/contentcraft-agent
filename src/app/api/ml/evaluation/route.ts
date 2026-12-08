@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/mongodb';
-import { CreatorModel } from '@/lib/models/Creator';
-import { MOCK_CREATORS } from '@/data/mockData';
+import { getAllCreators } from '@/lib/repositories/creatorRepository';
 import { runOfflineModelEvaluation } from '@/lib/ml/evaluation';
 import { Creator } from '@/types';
 
@@ -9,15 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
-    let allCreators: Creator[] = [];
-    const conn = await connectToDatabase();
-    if (conn) {
-      allCreators = await CreatorModel.find({}).lean() as any[];
-    }
-
-    if (!allCreators || allCreators.length === 0) {
-      allCreators = [...MOCK_CREATORS];
-    }
+    const allCreators: Creator[] = await getAllCreators();
 
     const report = await runOfflineModelEvaluation(allCreators);
 

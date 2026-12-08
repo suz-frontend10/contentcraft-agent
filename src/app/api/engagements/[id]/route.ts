@@ -26,17 +26,21 @@ export async function GET(
       }, { status: 404 });
     }
 
-    // Participant Authorization: verify caller is brand or creator participant
+    // Participant Authorization: require authenticated caller and verify participant ownership
     const authResult = await verifyServerAuth(req);
-    if (authResult.isAuthenticated && authResult.user) {
-      const isBrand = engagement.brandId === authResult.user.id;
-      const isCreator = engagement.creatorId === authResult.user.id || engagement.creatorId === (authResult.user as any).creatorProfileId;
-      if (!isBrand && !isCreator) {
-        return NextResponse.json({
-          success: false,
-          error: { code: 'FORBIDDEN', message: 'Forbidden: You are not an authorized participant in this engagement.' }
-        }, { status: 403 });
-      }
+    if (!authResult.isAuthenticated || !authResult.user) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'UNAUTHORIZED', message: 'Authentication required to inspect engagement details.' }
+      }, { status: 401 });
+    }
+    const isBrand = engagement.brandId === authResult.user.id;
+    const isCreator = engagement.creatorId === authResult.user.id || engagement.creatorId === (authResult.user as any).creatorProfileId;
+    if (!isBrand && !isCreator) {
+      return NextResponse.json({
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Forbidden: You are not an authorized participant in this engagement.' }
+      }, { status: 403 });
     }
 
     let brief = null;

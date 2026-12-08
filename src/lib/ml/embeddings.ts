@@ -196,14 +196,15 @@ const SEMANTIC_CLUSTERS: Record<string, number[]> = {
   jewelry: [224, 256],
   diamond: [224, 256],
 
-  // 9. Production Tools (256 - 320)
-  veo: [256, 288],
-  kling: [256, 288],
-  sora: [256, 288],
-  runwayml: [256, 288],
-  midjourney: [288, 320],
-  flux: [288, 320],
-  elevenlabs: [288, 320],
+  // 9. Instagram Production Tools & Formats (256 - 320)
+  reels: [256, 288],
+  stories: [256, 288],
+  carousel: [256, 288],
+  ugc: [256, 288],
+  premiere: [288, 320],
+  capcut: [288, 320],
+  lightroom: [288, 320],
+  voiceover: [288, 320],
 
   // 10. Formats & Camera Directions (320 - 384)
   vertical: [320, 352],
@@ -215,8 +216,9 @@ const SEMANTIC_CLUSTERS: Record<string, number[]> = {
 };
 
 /**
- * Generates a reproducible, L2-normalized 384-dimensional dense semantic embedding.
- * Uses deterministic n-gram hashing combined with domain ontology semantic projection.
+ * Generates a reproducible, L2-normalized 384-dimensional vector using
+ * deterministic SHA-256 token hashing and domain keyword cluster projection
+ * (non-neural lexical-semantic approximation).
  */
 export function generateLocalDenseEmbedding(text: string): number[] {
   const vector = new Array(EMBEDDING_DIM).fill(0);

@@ -361,7 +361,7 @@ Brand Request:
       );
 
       if (
-        llmResult.provider !== 'gencraft-neural-engine' &&
+        llmResult.provider !== 'deterministic-template-engine' &&
         llmResult.data &&
         typeof llmResult.data === 'object' &&
         Object.keys(llmResult.data).length > 0

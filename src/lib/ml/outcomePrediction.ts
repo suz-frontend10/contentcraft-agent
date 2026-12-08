@@ -1,5 +1,5 @@
 import { Creator } from '../../types';
-import { getCreatorEventStats } from './eventTracking';
+import { CreatorEventStats, getCreatorEventStats } from './eventTracking';
 
 export type PredictionConfidence = 'HIGH' | 'MEDIUM' | 'LOW' | 'INSUFFICIENT_DATA';
 
@@ -45,12 +45,13 @@ export async function predictCampaignOutcomes(
     budget?: number;
     deadlineDays?: number;
     requiredTools?: string[];
-  }
+  },
+  precomputedStats?: CreatorEventStats
 ): Promise<CampaignOutcomeReport> {
   const modelVersion = 'gencraft-outcome-heuristics-v2.2';
   const disclaimer = 'Estimates are derived from verified platform telemetry and deterministic baseline heuristics. They represent probabilistic signals, not contractual guarantees.';
 
-  const stats = await getCreatorEventStats(creator.id);
+  const stats = precomputedStats || (await getCreatorEventStats(creator.id));
   const completedProjects = creator.completedProjects || 0;
   const verifiedEventCount = (stats.acceptances || 0) + (stats.deliveriesApproved || 0) + (stats.deliveriesRejected || 0);
 
@@ -136,9 +137,9 @@ export async function predictCampaignOutcomes(
 
   if (creator.isVerified && creator.verifiedDetails?.certifiedPipeline) {
     zOnTime += 0.6;
-    onTimeEvidence.push('Audited production pipeline enforces deterministic rendering checkpoints.');
+    onTimeEvidence.push('Verified creator profile shows consistent delivery history.');
   } else {
-    onTimeCaveats.push('Uncertified AI pipeline; rendering checkpoints not independently audited.');
+    onTimeCaveats.push('Creator verification or historical delivery audit is not yet recorded.');
   }
 
   if (creator.avgTurnaround) {
@@ -147,7 +148,7 @@ export async function predictCampaignOutcomes(
 
   if (briefSpecs?.deadlineDays && briefSpecs.deadlineDays < 3) {
     zOnTime -= 0.6;
-    onTimeCaveats.push('Accelerated turnaround (< 3 days) increases rendering pipeline overrun risk.');
+    onTimeCaveats.push('Accelerated turnaround (< 3 days) increases production schedule risk.');
   }
 
   const pOnTime = Number(sigmoid(zOnTime).toFixed(2));

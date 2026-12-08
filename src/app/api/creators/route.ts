@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '../../../lib/mongodb';
 import { CreatorModel } from '../../../lib/models/Creator';
 import { MOCK_CREATORS } from '../../../data/mockData';
+import { getAllCreators } from '../../../lib/repositories/creatorRepository';
 import { searchCreators } from '../../../lib/search';
 import { Creator } from '../../../types';
 
@@ -16,26 +17,8 @@ export async function GET(req: NextRequest) {
     const spec = searchParams.get('specialization') || undefined;
     const verifiedOnly = searchParams.get('verifiedOnly') === 'true';
 
-    const conn = await connectToDatabase();
-    let allCreators: Creator[] = [];
-
-    if (conn) {
-      try {
-        const dbResults = await CreatorModel.find({}).lean();
-        if (dbResults && dbResults.length > 0) {
-          const map = new Map<string, Creator>();
-          for (const m of MOCK_CREATORS) {
-            map.set(m.id, m);
-          }
-          for (const d of (dbResults as any[])) {
-            map.set(d.id, d);
-          }
-          allCreators = Array.from(map.values());
-        }
-      } catch (dbErr) {
-        console.warn('MongoDB query warning in creators GET, using fallback dataset:', dbErr);
-      }
-    }
+    const repoCreators = await getAllCreators({ mergeWithMock: true, includeMockFallback: false });
+    let allCreators: Creator[] = repoCreators;
 
     if (allCreators.length === 0) {
       allCreators = [...memoryCache];
@@ -107,31 +90,15 @@ export async function POST(req: NextRequest) {
       location: body.location || 'Bengaluru, India',
       skills: Array.isArray(body.skills) ? body.skills : ['Instagram Reels', 'Brand Storytelling'],
       tools: Array.isArray(body.tools) ? body.tools : ['Instagram Reels', 'Instagram Stories'],
-      rating: body.rating || 5.0,
-      reviewCount: body.reviewCount || 1,
-      completedProjects: body.completedProjects || 0,
-      hourlyRate: typeof body.hourlyRate === 'number' && body.hourlyRate > 0 ? body.hourlyRate : 12000,
-      avgTurnaround: body.avgTurnaround || '48 Hours',
-      availableNow: true,
-      isVerified: true,
-      verification: body.verification || {
-        certifiedPipeline: 'Platform Audited Checkpoint Tier-1',
-        auditDate: 'Live Account',
-        safetyScore: 99.9,
-        commercialRightsGuaranteed: true,
-        identityVerified: true,
-        portfolioEvidenceVerified: true,
-        toolEvidenceVerified: true,
-        workflowEvidenceVerified: true,
-        commercialUseDeclared: true,
-        platformVerified: true,
-      },
-      verifiedDetails: {
-        certifiedPipeline: 'V24 Neural Production Tier-1',
-        auditDate: 'Live Account',
-        safetyScore: 99.9,
-        commercialRightsGuaranteed: true,
-      },
+      rating: typeof body.rating === 'number' ? body.rating : 0,
+      reviewCount: typeof body.reviewCount === 'number' ? body.reviewCount : 0,
+      completedProjects: typeof body.completedProjects === 'number' ? body.completedProjects : 0,
+      hourlyRate: typeof body.hourlyRate === 'number' && body.hourlyRate > 0 ? body.hourlyRate : 0,
+      avgTurnaround: body.avgTurnaround || 'Not specified',
+      availableNow: body.availableNow ?? true,
+      isVerified: false,
+      verification: body.verification,
+      verifiedDetails: body.verifiedDetails,
       portfolio: Array.isArray(body.portfolio) ? body.portfolio : [],
       reviews: Array.isArray(body.reviews) ? body.reviews : [],
       isUserCreated: true,

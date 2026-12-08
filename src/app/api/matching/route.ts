@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '../../../lib/mongodb';
 import { BriefModel } from '../../../lib/models/Brief';
-import { CreatorModel } from '../../../lib/models/Creator';
+import { getAllCreators } from '../../../lib/repositories/creatorRepository';
 import { evaluateBriefMatchingRun } from '../../../lib/matching';
 import { executeUniversalBriefMatching } from '../../../lib/universalMatching';
 import { executeHybridMLMatching } from '../../../lib/ml/rankingAdapter';
 import { trackMarketplaceEvent } from '../../../lib/ml/eventTracking';
-import { INITIAL_BRIEFS, MOCK_CREATORS } from '../../../data/mockData';
+import { INITIAL_BRIEFS } from '../../../data/mockData';
 import { Brief, Creator } from '../../../types';
 
 export async function POST(req: NextRequest) {
@@ -18,22 +18,8 @@ export async function POST(req: NextRequest) {
     // Connect to DB
     const conn = await connectToDatabase();
 
-    // 1. Fetch creators list from DB or fallback
-    let creatorsList: Creator[] = [];
-    if (conn) {
-      try {
-        const dbCreators = await CreatorModel.find({}).lean();
-        if (dbCreators && dbCreators.length > 0) {
-          creatorsList = dbCreators as any[];
-        }
-      } catch (e) {
-        console.warn('MongoDB query warning in matching API:', e);
-      }
-    }
-
-    if (creatorsList.length === 0) {
-      creatorsList = MOCK_CREATORS;
-    }
+    // 1. Fetch creators list from shared repository
+    const creatorsList: Creator[] = await getAllCreators();
 
     // 2. If raw natural language brief is provided
     if (rawSearchText && typeof rawSearchText === 'string' && rawSearchText.trim().length > 0) {
@@ -267,19 +253,7 @@ export async function GET(req: NextRequest) {
     const briefId = searchParams.get('briefId');
     const query = searchParams.get('query') || searchParams.get('search');
 
-    const conn = await connectToDatabase();
-    let creatorsList: Creator[] = [];
-
-    if (conn) {
-      try {
-        const dbCreators = await CreatorModel.find({}).lean();
-        if (dbCreators && dbCreators.length > 0) creatorsList = dbCreators as any[];
-      } catch (e) {}
-    }
-
-    if (creatorsList.length === 0) {
-      creatorsList = MOCK_CREATORS;
-    }
+    const creatorsList: Creator[] = await getAllCreators();
 
     // Support natural language GET query
     if (query) {
@@ -317,6 +291,7 @@ export async function GET(req: NextRequest) {
       }, { status: 400 });
     }
 
+    const conn = await connectToDatabase();
     let brief: Brief | null = null;
     if (conn) {
       try {

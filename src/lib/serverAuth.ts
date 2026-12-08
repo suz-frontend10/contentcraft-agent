@@ -113,3 +113,18 @@ export async function verifyCreatorOwnership(
 
   return { authorized: true, user };
 }
+
+/**
+ * Checks whether an authenticated user is a direct participant (Brand or Creator) in an engagement.
+ */
+export function isEngagementParticipant(
+  user: UserAccount,
+  engagement: { brandId?: string; creatorId?: string }
+): boolean {
+  const creatorProfileId = (user as any).creatorProfileId;
+  return (
+    engagement.brandId === user.id ||
+    engagement.creatorId === user.id ||
+    (Boolean(creatorProfileId) && engagement.creatorId === creatorProfileId)
+  );
+}
