@@ -313,7 +313,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h3 className="font-semibold text-[#202522] text-sm sm:text-base truncate">
                 GenCraft Account &amp; Role
               </h3>
-              <p className="text-xs text-[#68716B] truncate">
+              <p className="text-[11px] sm:text-xs text-[#68716B] leading-snug">
                 Instagram Creator &amp; Brand Collaborations
               </p>
             </div>
@@ -331,22 +331,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Tab Controls: Signup vs Login vs Reset */}
         <div className="px-4 sm:px-6 py-2.5 bg-[#FAFAF7] border-b border-[#E2E6E1] flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F1F3EF] border border-[#E2E6E1] overflow-x-auto no-scrollbar">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F3EF] border border-[#E2E6E1]">
             <button
               type="button"
               onClick={() => { setAuthMode('signup'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`px-2 sm:px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center transition-colors ${
                 authMode === 'signup'
                   ? 'bg-[#365B4D] text-white font-semibold'
                   : 'text-[#68716B] hover:text-[#202522]'
               }`}
             >
-              Register Account
+              Register
             </button>
             <button
               type="button"
               onClick={() => { setAuthMode('login'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`px-2 sm:px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center transition-colors ${
                 authMode === 'login'
                   ? 'bg-[#365B4D] text-white font-semibold'
                   : 'text-[#68716B] hover:text-[#202522]'
@@ -357,13 +357,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => { setAuthMode('reset'); setErrorMsg(null); }}
-              className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`px-2 sm:px-3 min-h-[36px] sm:min-h-0 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center transition-colors ${
                 authMode === 'reset'
                   ? 'bg-[#365B4D] text-white font-semibold'
                   : 'text-[#68716B] hover:text-[#202522]'
               }`}
             >
-              Reset Password
+              Reset
             </button>
           </div>
 

@@ -36,7 +36,7 @@ export async function GET() {
     aiProviders: {
       groq: { configured: groqConfigured, model: 'llama-3.3-70b-versatile' },
       gemini: { configured: geminiConfigured, model: 'gemini-1.5-flash' },
-      localNeuralEngine: { configured: true, model: 'deterministic-multimodal-synthesizer' },
+      deterministicFallback: { configured: true, model: 'deterministic-template-engine' },
     },
   }, { status: isReady ? 200 : 503 });
 }

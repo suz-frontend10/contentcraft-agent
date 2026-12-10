@@ -1,8 +1,8 @@
 import crypto from 'crypto';
 
 const INJECTION_PATTERNS: RegExp[] = [
-  /ignore\s+(all\s+|previous\s+|prior\s+)?instructions?/gi,
-  /disregard\s+(all\s+|previous\s+|prior\s+)?instructions?/gi,
+  /ignore\s+(?:(?:all|previous|prior|above)\s+)*instructions?/gi,
+  /disregard\s+(?:(?:all|previous|prior|above)\s+)*instructions?/gi,
   /you\s+are\s+now\s+/gi,
   /system\s*prompt\s*:/gi,
   /<\s*system\s*>/gi,

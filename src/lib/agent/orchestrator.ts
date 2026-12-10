@@ -659,8 +659,9 @@ export async function processApprovalsAndExecute(
     }
 
     if (decision.decision === 'EDIT' && decision.editedPayload) {
-      approval.payload = decision.editedPayload;
-      approval.payloadHash = computeApprovalPayloadHash(decision.editedPayload);
+      const mergedPayload = { ...(approval.payload || {}), ...decision.editedPayload };
+      approval.payload = mergedPayload;
+      approval.payloadHash = computeApprovalPayloadHash(mergedPayload);
       approval.status = 'EDITED';
     } else {
       approval.status = 'APPROVED';
@@ -880,12 +881,7 @@ export async function handleCreatorBriefReplyEvent(params: {
             ? 'ACCEPTED'
             : 'INTERESTED');
 
-    if (rec) {
-      rec.creatorReplyNote = sanitizeUntrustedCreatorText(params.note, 260);
-      if (params.quotedRateInr) rec.quotedRateInr = params.quotedRateInr;
-      rec.outreachStatus = derivedStatus;
-    }
-
+    const safeNote = sanitizeUntrustedCreatorText(params.note, 260);
     const evtType =
       derivedStatus === 'REJECTED'
         ? 'CREATOR_REJECTED'
@@ -894,6 +890,29 @@ export async function handleCreatorBriefReplyEvent(params: {
           : derivedStatus === 'ACCEPTED'
             ? 'CREATOR_CONFIRMED'
             : 'CREATOR_APPLIED';
+    const evtSummary = `${params.creatorName}: ${derivedStatus}${params.quotedRateInr ? ` (₹${params.quotedRateInr.toLocaleString('en-IN')})` : ''}${params.note ? ` — "${sanitizeUntrustedCreatorText(params.note, 140)}"` : ''}`;
+
+    const isAlreadyInRec =
+      Boolean(rec) &&
+      rec!.outreachStatus === derivedStatus &&
+      (rec!.quotedRateInr ?? undefined) === (params.quotedRateInr ?? undefined) &&
+      (rec!.creatorReplyNote ?? '') === safeNote;
+    const isAlreadyLoggedEvent = run.events.some(
+      (e) => e.creatorId === params.creatorId && e.type === evtType && e.summary === evtSummary
+    );
+    const isAlreadyExcludedRejection =
+      derivedStatus === 'REJECTED' && run.requirements.excludedCreatorIds.includes(params.creatorId);
+
+    if (isAlreadyInRec || isAlreadyLoggedEvent || isAlreadyExcludedRejection) {
+      updatedRuns.push(run);
+      continue;
+    }
+
+    if (rec) {
+      rec.creatorReplyNote = safeNote;
+      if (params.quotedRateInr) rec.quotedRateInr = params.quotedRateInr;
+      rec.outreachStatus = derivedStatus;
+    }
 
     run.events.push({
       id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -901,7 +920,7 @@ export async function handleCreatorBriefReplyEvent(params: {
       source: 'creator',
       creatorId: params.creatorId,
       creatorName: params.creatorName,
-      summary: `${params.creatorName}: ${derivedStatus}${params.quotedRateInr ? ` (₹${params.quotedRateInr.toLocaleString('en-IN')})` : ''}${params.note ? ` — "${sanitizeUntrustedCreatorText(params.note, 140)}"` : ''}`,
+      summary: evtSummary,
       timestamp: new Date().toISOString(),
       processedByAgent: false,
     });

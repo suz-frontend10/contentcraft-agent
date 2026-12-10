@@ -195,9 +195,10 @@ npm run dev              # Start Next.js dev server on http://localhost:3000
 npx tsc --noEmit         # TypeScript type-check
 npm run lint             # ESLint check
 npm test                 # Unit & integration suite (16 suites)
-npm run eval:agent       # Deterministic Campaign Agent evaluation (4 scenarios)
+npm run eval:agent       # Deterministic + mocked-provider Campaign Agent evaluation (20 scenarios)
 npm run eval:agent:live  # Strict Live LLM tool-calling evaluation (requires GROQ_API_KEY or GOOGLE_GEMINI_API_KEY)
 npm run build            # Production Next.js build
+npm run start            # Start production Next.js server
 ```
 
 ---
@@ -205,11 +206,7 @@ npm run build            # Production Next.js build
 ## 8. Hybrid LLM vs. Deterministic Execution & Measured Results
 
 - **Hybrid Execution Architecture**: When `GROQ_API_KEY` or `GOOGLE_GEMINI_API_KEY` is configured, `executePlanningOrchestration` invokes native function/tool calling over 10 registered tool schemas (`MAX_TOOL_STEPS = 10`, `9000ms` timeout). Deterministic backstops (`search -> evaluate -> optimize -> brief -> outreach -> stage approval`) ensure reliability if an LLM call times out or keys are absent—and `npm run eval:agent:live` (`requireLiveLlm: true`) explicitly disables fallback so missing/failing keys report `[BLOCKED]`/`[FAIL]` rather than passing deterministically.
-- **Deterministic Evaluation (`npm run eval:agent`, `SYNTHETIC_DEMO_CREATORS`, `dryRunEmail: true`)**: `4/4` scenarios pass:
-  - **Paid 5-Creator Sunscreen Launch (₹30,000 cap)**: `5/5` creators selected (`₹26,600` allocated `<= ₹30,000`), `7` tool calls, status `AWAITING_APPROVAL`.
-  - **Adaptive Replanning (1 Accepted + 1 Rejected + 1 ₹16,000 Over-Budget Quote)**: Preserved accepted creator (`₹5,500` committed), excluded rejected/over-budget creators, selected compatible replacement (`₹22,200 <= ₹30,000`, `replanCount: 1`).
-  - **Missing Paid Budget Clarification**: Enforced `CLARIFICATION_REQUIRED` without inventing a budget; unlocked to `AWAITING_APPROVAL` (`2` creators) once budget `₹15,000` supplied.
-  - **Barter Collaboration (3 Creators)**: Selected `3/3` compatible creators with `₹0` cash spend.
+- **Deterministic & Mocked-Provider Evaluation (`npm run eval:agent`, `SYNTHETIC_DEMO_CREATORS`, `dryRunEmail: true`)**: **`20/20`** scenarios pass (`EVAL_EXIT=0`), covering simple barter planning, 5-creator ₹30,000 optimization, budget clarification gates, changed overrides, Zod validation failures, HTTP 503/429 & timeout handling, approval & payload edit re-hashing, idempotent duplicate approvals, duplicate reply event deduplication, cancellation, prompt-injection stripping, cross-brand `FORBIDDEN` isolation, MongoDB persistence recovery, and brand preference memory. (`npm run eval:agent:live` requires `GROQ_API_KEY` or `GOOGLE_GEMINI_API_KEY` and reports `BLOCKED_MISSING_CREDENTIALS` if unset.)
 
 ---
 
@@ -229,4 +226,4 @@ npm run build            # Production Next.js build
 4. **Monolithic Client Root (`src/app/page.tsx`)**: Brand and Creator views share client-side view switching inside `page.tsx` (future technical debt: split into dedicated App Router segments).
 
 ### Third-Party Attribution
-Built with Next.js, React, TypeScript, Tailwind CSS, Mongoose/MongoDB, Zod, Lucide icons, Framer Motion, Groq (`llama-3.3-70b-versatile`), Google Gemini (`gemini-1.5-flash`), Resend, and optional Firebase SDK.
+Built with Next.js, React, TypeScript, Tailwind CSS, Mongoose/MongoDB, Zod, Lucide icons, Groq (`llama-3.3-70b-versatile`), Google Gemini (`gemini-1.5-flash`), Resend, and optional Firebase SDK.

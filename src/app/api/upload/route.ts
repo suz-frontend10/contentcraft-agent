@@ -5,12 +5,11 @@ import crypto from 'crypto';
 import { getAuthenticatedUser } from '../../../lib/serverAuth';
 
 const ALLOWED_MIME_TYPES: Record<string, { maxBytes: number; ext: string }> = {
-  // Images (Up to 15MB)
+  // Raster Images (Up to 15MB; SVG excluded to avoid stored script XSS)
   'image/jpeg': { maxBytes: 15 * 1024 * 1024, ext: 'jpg' },
   'image/png': { maxBytes: 15 * 1024 * 1024, ext: 'png' },
   'image/webp': { maxBytes: 15 * 1024 * 1024, ext: 'webp' },
   'image/gif': { maxBytes: 15 * 1024 * 1024, ext: 'gif' },
-  'image/svg+xml': { maxBytes: 5 * 1024 * 1024, ext: 'svg' },
 
   // Video (Up to 50MB)
   'video/mp4': { maxBytes: 50 * 1024 * 1024, ext: 'mp4' },
@@ -128,7 +127,7 @@ export async function POST(req: NextRequest) {
         success: false,
         error: { 
           code: 'UNSUPPORTED_MEDIA_TYPE', 
-          message: `MIME type "${mimeType}" is not supported. Supported types: JPEG, PNG, WebP, GIF, SVG, MP4, WebM, MOV, MP3, WAV.` 
+          message: `MIME type "${mimeType}" is not supported. Supported types: JPEG, PNG, WebP, GIF, MP4, WebM, MOV, MP3, WAV, OGG.` 
         }
       }, { status: 415 });
     }
